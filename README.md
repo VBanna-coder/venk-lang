@@ -1,3 +1,7 @@
+# Venk
+
+# Venk is a scripting language for building 2D/3D games, written in Rust.
+
 # 🚀 Venk Language (Beta v0.0.2)
 
 > A modern, high-performance programming language designed for 2D/3D game development and beyond.
