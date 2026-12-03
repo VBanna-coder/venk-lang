@@ -1,22 +1,102 @@
 {
     "name": "venk-lang",
     "displayName": "Venk Language",
-    "description": "Syntax highlighting for Venk",
-    "version": "0.0.2",
+    "description": "Syntax highlighting and language support for Venk (2D/3D games & servers)",
+    "version": "0.0.3",
+    "publisher": "VBanna-coder",
+    "license": "MPL-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com"
+    },
     "engines": {
         "vscode": "^1.70.0"
     },
-    "categories": ["Programming Languages"],
+    "categories": [
+        "Programming Languages"
+    ],
+    "keywords": [
+        "venk",
+        "venk-lang",
+        "gamedev",
+        "raylib",
+        "rust"
+    ],
     "contributes": {
-        "languages": [{
-            "id": "venk",
-            "aliases": ["Venk", "venk"],
-            "extensions": [".venk"]
-        }],
-        "grammars": [{
-            "language": "venk",
-            "scopeName": "source.venk",
-            "path": "./syntaxes/venk.tmLanguage.json"
-        }]
+        "languages": [
+            {
+                "id": "venk",
+                "aliases": [
+                    "Venk",
+                    "venk"
+                ],
+                "extensions": [
+                    ".venk"
+                ],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "venk",
+                "scopeName": "source.venk",
+                "path": "./syntaxes/venk.tmLanguage.json"
+            }
+        ],
+        "configurationDefaults": {
+            "editor.tokenColorCustomizations": {
+                "textMateRules": [
+                    {
+                        "scope": "keyword.control.flow.venk",
+                        "settings": {
+                            "foreground": "#FF9AA2"
+                        }
+                    },
+                    {
+                        "scope": "storage.modifier.declaration.venk",
+                        "settings": {
+                            "foreground": "#8BE9FD"
+                        }
+                    },
+                    {
+                        "scope": "entity.name.type.venk, support.class.module.venk",
+                        "settings": {
+                            "foreground": "#A0E7E5"
+                        }
+                    },
+                    {
+                        "scope": "entity.name.function.venk, support.function.builtin.venk",
+                        "settings": {
+                            "foreground": "#B5EAD7"
+                        }
+                    },
+                    {
+                        "scope": "constant.numeric.venk",
+                        "settings": {
+                            "foreground": "#FFF59D"
+                        }
+                    },
+                    {
+                        "scope": "string.quoted.double.venk",
+                        "settings": {
+                            "foreground": "#C7CEEA"
+                        }
+                    },
+                    {
+                        "scope": "constant.language.venk",
+                        "settings": {
+                            "foreground": "#FFDAC1"
+                        }
+                    },
+                    {
+                        "scope": "comment.line.double-slash.venk",
+                        "settings": {
+                            "foreground": "#7F8C98",
+                            "fontStyle": "italic"
+                        }
+                    }
+                ]
+            }
+        }
     }
 }
