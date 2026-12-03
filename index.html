@@ -427,3 +427,148 @@ $ venk build main.venk</pre>
 
         document.getElementById('apiCount').textContent = 'Показано функций: ' + visible;
     }
+    <script>
+        const templates = {
+            custom: {
+                file: "playground.venk (редактируемый)",
+                code: `// Напиши свой код на Venk!\nlet name = "Venk 0.0.3";\nmut score = 100;\nscore += 50;\n\nprint("Привет из " + name);\nprint("Счет: " + score);\n\nfor i in range(1, 5) {\n    print("Итерация: " + i);\n}`
+            },
+            http: {
+                file: "web_server.venk",
+                code: `// Запуск локального HTTP-сервера на nvenk (v0.0.3)\nlet addr = "127.0.0.1:8080";\nlet html = "<h1>Привет из Venk!</h1>";\n\nprint("Запуск HTTP-сервера на http://" + addr);\nnvenk_http_serve_html(addr, html);`
+            },
+            ws: {
+                file: "multiplayer_server.venk",
+                code: `// WebSocket-сервер для онлайн-игр (nvenk v0.0.3)\nlet addr = "0.0.0.0:9000";\nprint("Старт WebSocket сервера на " + addr);\nlet srv = nvenk_ws_server_start(addr);\nnvenk_ws_server_broadcast(srv, "Игрок вошел в мир!");`
+            },
+            voxel: {
+                file: "minecraft_clone.venk",
+                code: `// Воксельный 3D-мир на 60 FPS (vek3d)\ninit_window(1280, 720, "Venk Voxel Sandbox");\nset_fps(60);\nprint("Генерация воксельного мира...");\nvek3d_draw_cube(0, 0, 0, 1, 1, 1, 46, 204, 113);`
+            }
+        };
+
+        function loadTemplate(key, btn) {
+            document.querySelectorAll('.pg-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('demoFileName').textContent = templates[key].file;
+            document.getElementById('codeEditor').value = templates[key].code;
+            document.getElementById('demoStatus').textContent = 'Готов к запуску';
+            document.getElementById('demoStatus').style.color = 'var(--cyan)';
+        }
+
+        function handleTab(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const el = e.target;
+                const start = el.selectionStart;
+                const end = el.selectionEnd;
+                el.value = el.value.substring(0, start) + "    " + el.value.substring(end);
+                el.selectionStart = el.selectionEnd = start + 4;
+            }
+        }
+
+        function copyDemoCode() {
+            const text = document.getElementById('codeEditor').value;
+            navigator.clipboard.writeText(text);
+            alert('Код скопирован в буфер обмена!');
+        }
+
+        function runVenkCode() {
+            const raw = document.getElementById('codeEditor').value;
+            const statusEl = document.getElementById('demoStatus');
+            const outEl = document.getElementById('demoOutput');
+            statusEl.textContent = 'Выполняется...';
+            statusEl.style.color = 'var(--rust)';
+
+            setTimeout(() => {
+                let logs = ["$ venk run playground.venk"];
+                let vars = {};
+
+                function evalExpr(expr) {
+                    expr = expr.trim();
+                    if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) return expr.slice(1, -1);
+                    if (!isNaN(Number(expr)) && expr !== "") return Number(expr);
+                    if (vars.hasOwnProperty(expr)) return vars[expr];
+                    if (expr.includes('+')) return expr.split('+').map(p => evalExpr(p)).reduce((a, b) => a + b);
+                    if (expr.includes('-') && !expr.startsWith('-')) return expr.split('-').map(p => Number(evalExpr(p))).reduce((a, b) => a - b);
+                    if (expr.includes('*')) return expr.split('*').map(p => Number(evalExpr(p))).reduce((a, b) => a * b);
+                    return expr;
+                }
+
+                function execLines(lines) {
+                    for (let i = 0; i < lines.length; i++) {
+                        let line = lines[i].split('//')[0].trim();
+                        if (!line) continue;
+
+                        if (line.startsWith('for ') && line.includes(' in range(')) {
+                            const m = line.match(/^for\s+(\w+)\s+in\s+range\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\{?$/);
+                            if (m) {
+                                const varName = m[1], start = Number(evalExpr(m[2])), end = Number(evalExpr(m[3]));
+                                let block = [];
+                                i++;
+                                while (i < lines.length && !lines[i].trim().startsWith('}')) { block.push(lines[i]); i++; }
+                                for (let k = start; k < end; k++) { vars[varName] = k; execLines(block); }
+                                continue;
+                            }
+                        }
+
+                        if (line.endsWith(';')) line = line.slice(0, -1).trim();
+
+                        if (line.startsWith('let ') || line.startsWith('mut ')) {
+                            const decl = line.slice(4), eqIdx = decl.indexOf('=');
+                            if (eqIdx !== -1) vars[decl.slice(0, eqIdx).split(':')[0].trim()] = evalExpr(decl.slice(eqIdx + 1));
+                        } else if (line.includes('+=')) {
+                            const [k, v] = line.split('+=').map(s => s.trim());
+                            if (vars.hasOwnProperty(k)) vars[k] += evalExpr(v);
+                        } else if (line.includes('-=')) {
+                            const [k, v] = line.split('-=').map(s => s.trim());
+                            if (vars.hasOwnProperty(k)) vars[k] -= Number(evalExpr(v));
+                        } else if (line.startsWith('print(') && line.endsWith(')')) {
+                            logs.push(String(evalExpr(line.slice(6, -1))));
+                        } else if (line.startsWith('nvenk_http_serve_html(')) {
+                            logs.push("[NVENK HTTP] Сервер успешно поднят! Ожидание подключений (200 OK)...");
+                        } else if (line.startsWith('nvenk_ws_server_start(')) {
+                            logs.push("[NVENK WS] WebSocket-сервер запущен в неблокирующем режиме.");
+                        } else if (line.startsWith('nvenk_ws_server_broadcast(')) {
+                            logs.push("[NVENK WS BROADCAST] Пакет разослан всем подключенным клиентам.");
+                        } else if (line.startsWith('init_window(')) {
+                            logs.push("[RAYLIB] Графическое окно создано (OpenGL 3.3).");
+                        } else if (line.startsWith('vek3d_draw_cube(')) {
+                            logs.push("[VEK3D] Отрисован 3D-куб в сцене (60 FPS).");
+                        }
+                    }
+                }
+
+                try {
+                    execLines(raw.split('\n'));
+                    if (logs.length === 1) logs.push("(Программа завершилась без вывода в консоль)");
+                    outEl.textContent = logs.join('\n');
+                    statusEl.textContent = 'Успешно (Exit 0)';
+                    statusEl.style.color = 'var(--green)';
+                } catch (err) {
+                    outEl.textContent = "[Runtime Error] " + err.message;
+                    statusEl.textContent = 'Ошибка';
+                    statusEl.style.color = 'var(--rust)';
+                }
+            }, 150);
+        }
+
+        function filterApiTable() {
+            const filter = document.getElementById('apiSearch').value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#apiTable tbody tr');
+            let visible = 0;
+            rows.forEach(row => {
+                if (row.innerText.toLowerCase().includes(filter)) { row.style.display = ''; visible++; }
+                else { row.style.display = 'none'; }
+            });
+            document.getElementById('apiCount').textContent = 'Показано функций: ' + visible;
+        }
+
+        fetch('https://counterapi.dev')
+            .then(res => res.json())
+            .then(data => { document.getElementById('visitCount').textContent = data.count; })
+            .catch(() => { document.getElementById('visitCount').textContent = '1+'; });
+    </script>
+</body>
+</html>
+
