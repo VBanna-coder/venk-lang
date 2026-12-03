@@ -1,26 +1,49 @@
 {
-    "scopeName": "source.vex",
+    "scopeName": "source.venk",
     "patterns": [
         { "include": "#comments" },
-        { "include": "#keywords" },
         { "include": "#strings" },
         { "include": "#numbers" },
+        { "include": "#keywords" },
+        { "include": "#modules" },
         { "include": "#functions" }
     ],
     "repository": {
         "comments": {
             "match": "//.*",
-            "name": "comment.line.double-slash.vex"
+            "name": "comment.line.double-slash.venk"
         },
         "keywords": {
             "patterns": [
                 {
-                    "match": "\\b(let|mut|const|fn|return|if|elif|else|match|for|in|while|loop|break|continue|import|from|as|pub|use|struct|enum|impl|trait|type|async|await|try|catch|throw|and|or|not|is|sizeof|self|vip|vipc|true|false|null)\\b",
-                    "name": "keyword.control.vex"
+                    "match": "\\b(if|elif|else|match|for|in|while|loop|break|continue|return|try|catch|throw|async|await)\\b",
+                    "name": "keyword.control.flow.venk"
+                },
+                {
+                    "match": "\\b(let|mut|const|fn|struct|enum|impl|trait|type|import|from|as|pub|use|vip|vipc)\\b",
+                    "name": "storage.modifier.declaration.venk"
                 },
                 {
                     "match": "\\b(int|float|bool|char|string|any|Result|Option)\\b",
-                    "name": "storage.type.vex"
+                    "name": "entity.name.type.venk"
+                },
+                {
+                    "match": "\\b(true|false|null|self|and|or|not|is|sizeof)\\b",
+                    "name": "constant.language.venk"
+                }
+            ]
+        },
+        "modules": {
+            "patterns": [
+                {
+                    "match": "\\b(rvenk)::",
+                    "captures": {
+                        "1": { "name": "support.class.module.venk" }
+                    }
+                },
+                {
+                    "match": "\\b(vek3d|nvenk|bvenk|pvenk|jvenk|gdvenk|cppvenk|lvenk)_[a-zA-Z0-9_]+\\b",
+                    "name": "support.function.builtin.venk"
                 }
             ]
         },
@@ -29,20 +52,20 @@
                 {
                     "begin": "\"",
                     "end": "\"",
-                    "name": "string.quoted.double.vex",
+                    "name": "string.quoted.double.venk",
                     "patterns": [
-                        { "match": "\\\\.", "name": "constant.character.escape.vex" }
+                        { "match": "\\\\.", "name": "constant.character.escape.venk" }
                     ]
                 }
             ]
         },
         "numbers": {
             "match": "\\b\\d+(\\.\\d+)?\\b",
-            "name": "constant.numeric.vex"
+            "name": "constant.numeric.venk"
         },
         "functions": {
             "match": "\\b([a-zA-Z_]\\w*)\\s*(?=\\()",
-            "name": "entity.name.function.vex"
+            "name": "entity.name.function.venk"
         }
     }
 }
