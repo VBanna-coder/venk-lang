@@ -1,488 +1,1103 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VENK LANG — Универсальный язык программирования на Rust</title>
-    <style>
-        :root { --bg: #07090e; --bg-panel: #0f131c; --bg-card: #151b28; --border: #232d42; --text: #e2e8f0; --muted: #8b9bb4; --rust: #ff6b4a; --cyan: #00e5ff; --green: #00e676; --purple: #b388ff; --code: #05070a; }
-        * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; background-image: radial-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px); background-size: 32px 32px; }
-        header { background: rgba(7, 9, 14, 0.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
-        .nav { max-width: 1240px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-size: 1.6rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: 1px; }
-        .logo span { color: var(--rust); text-shadow: 0 0 15px rgba(255, 107, 74, 0.5); }
-        .ver { background: rgba(0, 229, 255, 0.12); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.4); font-size: 0.75rem; padding: 2px 10px; border-radius: 20px; font-weight: 700; }
-        nav ul { display: flex; list-style: none; gap: 1.8rem; }
-        nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
-        nav a:hover { color: var(--cyan); }
-        .hero { max-width: 1240px; margin: 0 auto; padding: 5rem 2rem 3rem; text-align: center; position: relative; }
-        .hero h1 { font-size: 3.8rem; font-weight: 900; color: #fff; margin-bottom: 1.2rem; line-height: 1.1; }
-        .hero h1 span { background: linear-gradient(90deg, var(--rust), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .hero p { font-size: 1.2rem; color: var(--muted); max-width: 820px; margin: 0 auto 2.5rem; }
-        .btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
-        .btn { padding: 0.9rem 2rem; border-radius: 10px; font-weight: 700; text-decoration: none; transition: 0.25s; cursor: pointer; border: none; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
-        .btn-main { background: linear-gradient(135deg, var(--rust), #ff8a65); color: #07090e; box-shadow: 0 8px 25px rgba(255, 107, 74, 0.35); }
-        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255, 107, 74, 0.5); }
-        .btn-sec { background: var(--bg-card); color: #fff; border: 1px solid var(--border); }
-        .btn-sec:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
-        .stats { max-width: 1200px; margin: 0 auto 4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; padding: 0 2rem; }
-        .stat { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; text-align: center; }
-        .stat-n { font-size: 2.2rem; font-weight: 900; color: var(--cyan); min-height: 52px; display: flex; align-items: center; justify-content: center; }
-        .stat-l { color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
-        section { max-width: 1240px; margin: 0 auto; padding: 4rem 2rem; border-top: 1px solid var(--border); }
-        .title { font-size: 2.3rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem; }
-        .sub { color: var(--muted); margin-bottom: 2rem; font-size: 1.05rem; }
-        .playground { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
-        .pg-tabs { display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
-        .pg-tab { background: var(--bg-card); color: var(--muted); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s; }
-        .pg-tab.active, .pg-tab:hover { background: var(--rust); color: #07090e; border-color: var(--rust); }
-        .code-box { background: var(--code); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-        .code-top { background: var(--bg-card); padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--muted); }
-        .copy-btn { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; }
-        .copy-btn:hover { background: var(--cyan); color: #000; }
-        textarea.editor { width: 100%; min-height: 250px; background: var(--code); color: #e2e8f0; border: none; padding: 1.2rem; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.92rem; line-height: 1.55; resize: vertical; outline: none; tab-size: 4; }
-        pre { padding: 1.2rem; overflow-x: auto; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.88rem; line-height: 1.55; color: #e2e8f0; }
-        .com { color: #5c6b89; font-style: italic; }
-        .term-out { background: #030406; border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; font-family: monospace; font-size: 0.9rem; color: var(--green); min-height: 295px; display: flex; flex-direction: column; justify-content: space-between; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
-        .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.8rem; transition: 0.25s; }
-        .card:hover { border-color: var(--cyan); transform: translateY(-3px); }
-        .card h3 { color: #fff; margin-bottom: 0.8rem; display: flex; align-items: center; justify-content: space-between; font-size: 1.2rem; gap: 8px; }
-        .card p { color: var(--muted); font-size: 0.95rem; }
-        .tag { font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
-        .t-core { background: rgba(0, 229, 255, 0.12); color: var(--cyan); }
-        .t-new { background: rgba(0, 230, 118, 0.15); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.4); }
-        .t-wip { background: rgba(179, 136, 255, 0.15); color: var(--purple); border: 1px solid rgba(179, 136, 255, 0.4); }
-        .t-hold { background: rgba(139, 155, 180, 0.15); color: var(--muted); border: 1px solid var(--border); }
-        .search { width: 100%; padding: 1rem 1.4rem; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; color: #fff; font-size: 1rem; margin-bottom: 1rem; }
-        .search:focus { outline: none; border-color: var(--cyan); }
-        table { width: 100%; border-collapse: collapse; background: var(--bg-panel); border-radius: 12px; overflow: hidden; }
-        th, td { padding: 1rem 1.2rem; text-align: left; border-bottom: 1px solid var(--border); }
-        th { background: var(--bg-card); color: #fff; font-weight: 700; }
-        td code { color: var(--rust); font-family: monospace; font-size: 0.92rem; background: rgba(255,107,74,0.08); padding: 2px 6px; border-radius: 4px; }
-        .road { display: flex; gap: 1.5rem; background: var(--bg-panel); border: 1px solid var(--border); padding: 1.6rem; border-radius: 14px; margin-bottom: 1rem; align-items: flex-start; }
-        .ico { font-size: 1.4rem; min-width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
-        .done { background: rgba(0, 230, 118, 0.15); color: var(--green); }
-        .wip { background: rgba(255, 107, 74, 0.15); color: var(--rust); }
-        footer { border-top: 1px solid var(--border); padding: 3rem 2rem; text-align: center; color: var(--muted); margin-top: 4rem; background: var(--bg-panel); }
-        @media (max-width: 900px) { .playground { grid-template-columns: 1fr; } .hero h1 { font-size: 2.6rem; } nav ul { display: none; } }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venk Language — Official Portal & Docs (v0.0.2 / v0.0.3)</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #06070c;
+      --bg-card: #0e1019;
+      --bg-card-hover: #141724;
+      --bg-code: #090a10;
+      --border: #1e2336;
+      --accent-primary: #ff5500;
+      --accent-secondary: #00e5ff;
+      --accent-purple: #9d4edd;
+      --accent-green: #00e676;
+      --accent-yellow: #ffea00;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 85, 0, 0.09), transparent 35%),
+        radial-gradient(circle at 88% 25%, rgba(0, 229, 255, 0.09), transparent 35%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 7, 12, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent-primary), #ff8800);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      box-shadow: 0 0 20px rgba(255, 85, 0, 0.45);
+    }
+
+    nav { display: flex; gap: 20px; flex-wrap: wrap; }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--accent-secondary); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* USER COUNTER PILL */
+    .user-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 230, 118, 0.08);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-green);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px var(--accent-green);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+    }
+
+    .btn-github {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s;
+    }
+
+    .btn-github:hover {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 18px rgba(255, 85, 0, 0.25);
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    /* HERO */
+    .hero {
+      padding: 72px 0 54px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .pill-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .pill.rust { border-color: rgba(255, 85, 0, 0.45); color: #ff8c42; }
+    .pill.ver { border-color: rgba(0, 229, 255, 0.45); color: var(--accent-secondary); }
+    .pill.lic { border-color: rgba(0, 230, 118, 0.45); color: var(--accent-green); }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -1.5px;
+      margin-bottom: 18px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #ff5500, #ff9900, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p { color: var(--text-muted); font-size: 1.08rem; margin-bottom: 26px; max-width: 600px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), #ff7b00);
+      color: #fff;
+      padding: 13px 24px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 8px 28px rgba(255, 85, 0, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255, 85, 0, 0.5); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 24px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent-secondary); color: var(--accent-secondary); }
+
+    /* CODE WINDOW */
+    .code-window {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+    .code-header {
+      background: #121521;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { color: #fff; border-color: var(--accent-secondary); }
+
+    pre { padding: 18px; overflow-x: auto; font-size: 0.85rem; line-height: 1.55; color: #e2e8f0; }
+    .kw { color: #ff7b72; font-weight: 600; }
+    .fn { color: #79c0ff; }
+    .str { color: #a5d6ff; }
+    .num { color: #f2cc60; }
+    .com { color: #6e7681; font-style: italic; }
+    .typ { color: #ffa657; }
+
+    section { padding: 62px 0; border-top: 1px solid rgba(30, 35, 54, 0.65); }
+    .section-title { font-size: 1.95rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.5px; }
+    .section-sub { color: var(--text-muted); margin-bottom: 34px; max-width: 720px; }
+
+    .creator-grid, .nvenk-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: all 0.25s;
+    }
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(0, 229, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .creator-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff5500, #9d4edd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: #fff;
+    }
+
+    .features-grid, .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 26px;
+    }
+
+    .feature-icon { font-size: 1.55rem; margin-bottom: 10px; display: inline-block; }
+    .card h3 { font-size: 1.12rem; margin-bottom: 8px; }
+    .card p { color: var(--text-muted); font-size: 0.91rem; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 12px;
+    }
+    .status-ready { background: rgba(0, 230, 118, 0.14); color: var(--accent-green); border: 1px solid rgba(0, 230, 118, 0.4); }
+    .status-wip { background: rgba(255, 234, 0, 0.12); color: var(--accent-yellow); border: 1px solid rgba(255, 234, 0, 0.35); }
+
+    .nvenk-showcase {
+      margin-top: 28px;
+      background: linear-gradient(180deg, rgba(14, 16, 25, 0.95), rgba(9, 10, 16, 0.98));
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+
+    .fn-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .fn-list li {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+    .fn-list code { color: var(--accent-secondary); font-weight: 600; }
+
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: rgba(255, 85, 0, 0.15);
+      border-color: var(--accent-primary);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .search-controls { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+    .search-input {
+      flex: 1;
+      min-width: 260px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-secondary); }
+
+    .cat-filter {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+      max-height: 660px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .api-grid::-webkit-scrollbar { width: 7px; }
+    .api-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    .api-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .api-item:hover { border-color: var(--accent-secondary); }
+    .api-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .api-sig { color: var(--accent-secondary); font-size: 0.84rem; font-weight: 600; word-break: break-word; }
+    .api-tag {
+      font-size: 0.69rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .api-desc { color: var(--text-muted); font-size: 0.84rem; }
+    .stats-bar { margin-bottom: 14px; font-size: 0.88rem; color: var(--text-muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    footer a { color: var(--accent-secondary); text-decoration: none; }
+
+    @media (max-width: 960px) {
+      .hero, .creator-grid, .nvenk-showcase { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
 </head>
-    <body>
-    <!-- Шапка сайта с навигацией по разделам языка Venk Lang v0.0.3 -->
-    <header>
-        <div class="nav">
-            <a href="#" class="logo">⚡ <span>VENK</span> LANG <span class="ver">v0.0.2 → v0.0.3</span></a>
-            <nav>
-                <ul>
-                    <li><a href="#demo">Песочница</a></li>
-                    <li><a href="#modules">Модули</a></li>
-                    <li><a href="#roadmap">Обновление 0.0.3</a></li>
-                    <li><a href="#api">Справочник API</a></li>
-                    <li><a href="#cli">Установка</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+<body>
 
-    <!-- Главный экран с описанием языка на базе Rust -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <span class="logo-badge">VENK</span>
+        <span>Venk Lang</span>
+      </a>
+      <nav>
+        <a href="#about" data-i18n="nav_about">About & Creator</a>
+        <a href="#roadmap" data-i18n="nav_roadmap">v0.0.3 Update</a>
+        <a href="#syntax" data-i18n="nav_syntax">Syntax</a>
+        <a href="#docs" data-i18n="nav_docs">API Reference</a>
+      </nav>
+      <div class="header-right">
+        <div class="user-counter" title="Site visitors counter">
+          <span class="pulse-dot"></span>
+          <span data-i18n="users_label">Users:</span>
+          <strong id="user-count-val">0</strong>
+        </div>
+        <div class="lang-switch">
+          <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+        </div>
+        <a href="https://github.com" target="_blank" class="btn-github">
+          <span>GitHub</span> ↗
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="container">
+    <!-- HERO -->
     <div class="hero">
-        <h1>Язык программирования <span>для всего</span></h1>
-        <p>Написанный с нуля на Rust без костылей. От 3D-воксельных игр на 60 FPS до веб-серверов, мультиплеерных WebSocket-комнат, собственных браузеров и <strong>полной замены JavaScript во фронтенде</strong>.</p>
-        <div class="btns">
-            <a href="#demo" class="btn btn-main">▶ Писать код онлайн</a>
-            <a href="https://github.com" target="_blank" class="btn btn-sec">⭐ GitHub Репозиторий</a>
+      <div>
+        <div class="pill-row">
+          <span class="pill ver" data-i18n="pill_ver">Current: v0.0.2 Beta</span>
+          <span class="pill rust" data-i18n="pill_rust">Built with Rust</span>
+          <span class="pill lic">MPL-2.0 License</span>
         </div>
+        <h1 data-i18n="hero_title">Build 2D/3D Games & Servers with <span class="gradient-text">Venk Language</span></h1>
+        <p data-i18n="hero_desc">
+          A modern, high-performance programming language with clean syntax, built-in Raylib 2D/3D engine, procedural world generation, and one-click compilation into a standalone <code>.exe</code>.
+        </p>
+        <div class="hero-actions">
+          <a href="#roadmap" class="btn-primary" data-i18n="btn_roadmap">What's New in v0.0.3 🚀</a>
+          <a href="#docs" class="btn-secondary" data-i18n="btn_docs">Explore API Docs</a>
+        </div>
+      </div>
+
+      <div class="code-window">
+        <div class="code-header">
+          <div class="dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="mono" style="font-size: 0.78rem; color: #94a3b8;">game_3d.venk</span>
+          <button class="copy-btn" data-i18n="btn_copy" onclick="copyCode('hero-code', this)">Copy</button>
+        </div>
+        <pre id="hero-code"><span class="com">// 3D game with FPS camera & world primitives in 15 lines</span>
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="fn">init_window</span>(<span class="num">1280</span>, <span class="num">720</span>, <span class="str">"Venk 3D World"</span>);
+    <span class="fn">set_fps</span>(<span class="num">60</span>);
+    <span class="kw">let</span> cam = <span class="fn">vek3d_camera_create</span>(<span class="num">0.0</span>, <span class="num">5.0</span>, <span class="num">10.0</span>, <span class="num">0.0</span>, <span class="num">0.0</span>, <span class="num">0.0</span>, <span class="num">60.0</span>);
+
+    <span class="kw">while</span> !<span class="fn">should_close</span>() {
+        <span class="kw">let</span> dt = <span class="fn">time_delta</span>();
+        <span class="fn">vek3d_camera_update_fps</span>(cam, dt, <span class="num">8.0</span>, <span class="num">0.15</span>);
+
+        <span class="fn">begin_drawing</span>();
+        <span class="fn">clear</span>(<span class="num">15</span>, <span class="num">20</span>, <span class="num">35</span>);
+        <span class="fn">vek3d_camera_begin</span>(cam);
+            <span class="fn">vek3d_draw_grid</span>(<span class="num">20</span>, <span class="num">1.0</span>);
+            <span class="fn">vek3d_draw_house</span>(<span class="num">0.0</span>, <span class="num">0.0</span>, <span class="num">0.0</span>);
+            <span class="fn">vek3d_draw_tree</span>(<span class="num">5.0</span>, <span class="num">0.0</span>, <span class="num">-4.0</span>);
+        <span class="fn">vek3d_camera_end</span>();
+        <span class="fn">end_drawing</span>();
+    }
+}</pre>
+      </div>
     </div>
 
-    <!-- Блок со статистикой и ключевыми показателями -->
-    <div class="stats">
-        <div class="stat"><div class="stat-n">300+</div><div class="stat-l">Встроенных функций (v0.0.2)</div></div>
-        <div class="stat"><div class="stat-n">60 FPS</div><div class="stat-l">3D Voxel Engine (vek3d)</div></div>
-        <div class="stat"><div class="stat-n">HTTP + WS</div><div class="stat-l">Серверы и мультиплеер (nvenk)</div></div>
-        <div class="stat"><div class="stat-n">.EXE</div><div class="stat-l">Сборка в автономный бинарник</div></div>
-        <div class="stat">
-            <div class="stat-n">
-                <img src="https://visitorbadge.io" alt="Visits" style="height: 36px; border-radius: 6px;">
-            </div>
-            <div class="stat-l">Просмотров страницы</div>
-        </div>
-    </div>
+    <!-- ABOUT & CREATOR -->
+    <section id="about">
+      <h2 class="section-title" data-i18n="about_title">About Venk & Its Creator</h2>
+      <p class="section-sub" data-i18n="about_sub">Venk is designed for developers who want to create games and network apps without complex engine setups or manual pointer arithmetic.</p>
 
-    <!-- Интерактивная песочница для тестирования кода -->
-    <section id="demo">
-        <h2 class="title">Интерактивная песочница Venk</h2>
-        <p class="sub">Пиши свой код на Venk прямо в редакторе ниже или выбери шаблон и нажми «▶ Запустить код»!</p>
-        
-        <div class="playground">
+      <div class="creator-grid">
+        <div class="card">
+          <div class="creator-header">
+            <div class="avatar">VB</div>
             <div>
-                <div class="pg-tabs">
-                    <button class="pg-tab active" onclick="loadTemplate('custom', this)">✏️ Свой код</button>
-                    <button class="pg-tab" onclick="loadTemplate('http', this)">🌐 HTTP-сервер</button>
-                    <button class="pg-tab" onclick="loadTemplate('ws', this)">🎮 Мультиплеер WS</button>
-                    <button class="pg-tab" onclick="loadTemplate('voxel', this)">🧊 3D Мир (vek3d)</button>
-                </div>
-                <div class="code-box">
-                    <div class="code-top">
-                        <span id="demoFileName">playground.venk (редактируемый)</span>
-                        <button class="copy-btn" onclick="copyDemoCode()">Копировать</button>
-                    </div>
-                    <textarea id="codeEditor" class="editor" spellcheck="false" onkeydown="handleTab(event)">// Пример базового синтаксиса языка Venk
-let name = "Venk 0.0.3";
-mut score = 100;
-score += 50;
-
-print("Привет из " + name);
-print("Счет: " + score);
-
-for i in range(1, 5) {
-    print("Итерация: " + i);
-}</textarea>
-                </div>
+              <h3 style="margin-bottom: 2px;">VBanna-coder</h3>
+              <span class="mono" style="font-size: 0.82rem; color: var(--accent-secondary);" data-i18n="creator_role">Creator & Lead Developer of Venk Lang</span>
             </div>
-
-            <div class="term-out">
-                <div>
-                    <div style="color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between;">
-                        <span>TERMINAL / OUTPUT</span>
-                        <span id="demoStatus" style="color: var(--cyan);">Готов к запуску</span>
-                    </div>
-                    <div id="demoOutput" style="white-space: pre-line; line-height: 1.7;">Нажми «▶ Запустить код», чтобы выполнить твой скрипт Venk...</div>
-                </div>
-                <button class="btn btn-main" style="width: 100%; justify-content: center; margin-top: 1.5rem;" onclick="runVenkCode()">▶ Запустить код</button>
-            </div>
+          </div>
+          <p style="margin-bottom: 14px;" data-i18n="creator_bio">
+            Architect of the Venk syntax, native Rust interpreter, and built-in modules for 2D/3D graphics, networking, and system programming. Open-source under the <strong>MPL-2.0</strong> license.
+          </p>
+          <a href="https://github.com" target="_blank" class="btn-github" data-i18n="creator_repo">
+            Open venk-lang Repository →
+          </a>
         </div>
-    </section>
-            <!-- Экосистема модулей Venk -->
-    <section id="modules">
-        <h2 class="title">Экосистема модулей</h2>
-        <p class="sub">Единый синтаксис для 3D-графики, сетевого кода, браузерного фронтенда и интеграции с другими языками.</p>
-        <div class="grid-3">
-            <div class="card">
-                <h3>🧊 vek3d <span class="tag t-core">Core</span></h3>
-                <p>Встроенный 3D-движок на 60 FPS: рендеринг вокселей и мешей, 3D-камеры, освещение, коллизии и скелетная анимация.</p>
-            </div>
-            <div class="card">
-                <h3>🎮 rvenk <span class="tag t-core">Core</span></h3>
-                <p>Прямая интеграция с Raylib для создания 2D/3D-окон, обработки ввода с клавиатуры и мыши, работы со звуком и текстурами.</p>
-            </div>
-            <div class="card">
-                <h3>🌐 nvenk <span class="tag t-new">v0.0.3</span></h3>
-                <p>Асинхронный сетевой стек для поднятия HTTP-серверов, REST API и неблокирующих WebSocket-комнат для мультиплеера.</p>
-            </div>
-            <div class="card">
-                <h3>⚡ bvenk <span class="tag t-wip">Experimental</span></h3>
-                <p>Движок для запуска Venk напрямую в браузере через WebAssembly как полная замена JavaScript во фронтенде.</p>
-            </div>
-            <div class="card">
-                <h3>⚙️ cppvenk <span class="tag t-core">Interop</span></h3>
-                <p>Прямой FFI-мост для вызова нативных библиотек C и C++ с нулевыми накладными расходами.</p>
-            </div>
-            <div class="card">
-                <h3>🐍 pvenk <span class="tag t-core">Interop</span></h3>
-                <p>Интеграция с экосистемой Python: импорт модулей, обмен структурами данных и запуск ML-скриптов из Venk.</p>
-            </div>
-            <div class="card">
-                <h3>🕹️ gdvenk <span class="tag t-wip">In Progress</span></h3>
-                <p>Модуль расширения для игрового движка Godot: написание высокопроизводительной игровой логики вместо GDScript.</p>
-            </div>
-            <div class="card">
-                <h3>☕ jvenk <span class="tag t-hold">Planned</span></h3>
-                <p>Мост взаимодействия с JVM для подключения Java-библиотек и корпоративных сервисов.</p>
-            </div>
-            <div class="card">
-                <h3>🌙 lvenk <span class="tag t-hold">Planned</span></h3>
-                <p>Встраиваемый Lua-рантайм для создания систем пользовательских модов и плагинов внутри игр на Venk.</p>
-            </div>
-        </div>
-    </section>
 
-    <!-- Дорожная карта обновления 0.0.3 -->
+        <div class="card">
+          <h3 data-i18n="cli_title">⚡ Quick Start & CLI Commands</h3>
+          <p style="margin-bottom: 12px;" data-i18n="cli_desc">Place <code>venk.exe</code> and <code>raylib.dll</code> in the same folder and run commands from your terminal:</p>
+          <pre style="background: var(--bg-code); border-radius: 10px; padding: 12px; border: 1px solid var(--border);"><span class="com"># Run a Venk script</span>
+> venk run script.venk
+
+<span class="com"># Launch the Graphical IDE</span>
+> venk ide
+
+<span class="com"># Compile into standalone .exe</span>
+> venk build script.venk</pre>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="card">
+          <span class="feature-icon">⚡</span>
+          <h3 data-i18n="feat1_t">Blazing Fast Rust Core</h3>
+          <p data-i18n="feat1_d">Powered by a native Rust interpreter with an upcoming LLVM backend for C++-level execution speed.</p>
+        </div>
+        <div class="card">
+          <span class="feature-icon">🎮</span>
+          <h3 data-i18n="feat2_t">Built-in 2D/3D Engine</h3>
+          <p data-i18n="feat2_d">Direct Raylib integration: 3D cameras, skeletal animations (.gltf/.obj), particle systems, shaders, and ready-made prefabs.</p>
+        </div>
+        <div class="card">
+          <span class="feature-icon">🌍</span>
+          <h3 data-i18n="feat3_t">Procedural Generation</h3>
+          <p data-i18n="feat3_d">Built-in noise functions (<code>vek3d_world_noise</code>) and maps for generating massive RimWorld / WorldBox style worlds.</p>
+        </div>
+        <div class="card">
+          <span class="feature-icon">📦</span>
+          <h3 data-i18n="feat4_t">One-Click EXE & VIP</h3>
+          <p data-i18n="feat4_d">Bundle your entire project into a standalone <code>.exe</code> with <code>build("game.venk")</code> and manage packages via VIP.</p>
+        </div>
+      </div>
+    </section>
+    <!-- ROADMAP v0.0.3 -->
     <section id="roadmap">
-        <h2 class="title">Обновление v0.0.3 Beta</h2>
-        <p class="sub">Ключевые улучшения компилятора, рантайма и стандартной библиотеки.</p>
-        
-        <div class="road">
-            <div class="ico done">✓</div>
-            <div>
-                <h3 style="color: #fff; margin-bottom: 0.3rem;">Сборка в автономный .EXE</h3>
-                <p style="color: var(--muted);">Компиляция проектов Venk в единый исполняемый файл без внешних зависимостей и необходимости устанавливать интерпретатор на машину пользователя.</p>
-            </div>
+      <h2 class="section-title" data-i18n="road_title">What's New in <span class="gradient-text">v0.0.3</span></h2>
+      <p class="section-sub" data-i18n="road_sub">Version 0.0.3 expands Venk beyond single-player games: multiplayer networking, web servers, browser integration, and memory stability.</p>
+
+      <div class="roadmap-grid">
+        <div class="card" style="border-color: rgba(0, 230, 118, 0.4);">
+          <span class="status-badge status-ready" data-i18n="st_ready">✓ READY</span>
+          <h3 data-i18n="r1_t"><code>nvenk</code> Module (Servers & Net)</h3>
+          <p data-i18n="r1_d">Full WebSocket client & server for multiplayer games, plus a built-in HTTP web server to host HTML pages directly from Venk.</p>
+        </div>
+        <div class="card" style="border-color: rgba(0, 230, 118, 0.4);">
+          <span class="status-badge status-ready" data-i18n="st_ready">✓ READY</span>
+          <h3 data-i18n="r2_t">Standalone <code>.exe</code> Build Fix</h3>
+          <p data-i18n="r2_d">Fixed packaging issues when compiling scripts into standalone Windows executables via <code>venk build</code> and <code>build()</code>.</p>
+        </div>
+        <div class="card">
+          <span class="status-badge status-wip" data-i18n="st_wip">⚙ IN PROGRESS</span>
+          <h3 data-i18n="r3_t"><code>bvenk</code> Module (Browsers)</h3>
+          <p data-i18n="r3_d">Upcoming standard module for browser automation, webview control, and seamless web-to-Venk app integration.</p>
+        </div>
+        <div class="card">
+          <span class="status-badge status-wip" data-i18n="st_wip">⚙ IN PROGRESS</span>
+          <h3 data-i18n="r4_t">Memory Leak Fixes</h3>
+          <p data-i18n="r4_d">Resource lifecycle optimization in the Rust runtime for textures, 3D meshes, and sockets during long sessions.</p>
+        </div>
+      </div>
+
+      <!-- NVENK SHOWCASE -->
+      <div class="nvenk-showcase">
+        <div>
+          <span class="status-badge status-ready" data-i18n="nv_badge">NEW IN 0.0.3 • NVENK MODULE</span>
+          <h3 style="font-size: 1.38rem; margin-bottom: 10px;" data-i18n="nv_title">Multiplayer & Web Servers in Venk</h3>
+          <p style="color: var(--text-muted); font-size: 0.91rem; margin-bottom: 16px;" data-i18n="nv_desc">
+            Powered by <code>tungstenite</code> and non-blocking TCP sockets, <code>nvenk</code> lets you poll network events right inside your 60 FPS game loop:
+          </p>
+          <ul class="fn-list">
+            <li data-i18n="nv_f1"><code>nvenk_ws_connect(url)</code> — connect WebSocket client (<code>ws://...</code>)</li>
+            <li data-i18n="nv_f2"><code>nvenk_ws_send(id, msg)</code> / <code>nvenk_ws_recv(id)</code> — non-blocking messaging</li>
+            <li data-i18n="nv_f3"><code>nvenk_ws_server_start(addr)</code> — launch multiplayer server</li>
+            <li data-i18n="nv_f4"><code>nvenk_ws_server_poll(id)</code> — poll <code>connect</code>, <code>disconnect</code> & player messages</li>
+            <li data-i18n="nv_f5"><code>nvenk_ws_server_send(srv, cid, msg)</code> — send packet to one player</li>
+            <li data-i18n="nv_f6"><code>nvenk_ws_server_broadcast(srv, msg)</code> — broadcast state to all players</li>
+            <li data-i18n="nv_f7"><code>nvenk_http_serve_html(addr, html)</code> — serve HTML web pages over HTTP</li>
+          </ul>
         </div>
 
-        <div class="road">
-            <div class="ico done">✓</div>
-            <div>
-                <h3 style="color: #fff; margin-bottom: 0.3rem;">Сетевой модуль Nvenk (HTTP + WebSockets)</h3>
-                <p style="color: var(--muted);">Полноценная поддержка многопоточных веб-серверов, раздачи HTML/JSON и двусторонних сокетов для онлайн-игр.</p>
+        <div class="code-window">
+          <div class="code-header">
+            <div class="dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
             </div>
-        </div>
+            <span class="mono" style="font-size: 0.78rem; color: #94a3b8;">server_demo.venk (v0.0.3)</span>
+            <button class="copy-btn" data-i18n="btn_copy" onclick="copyCode('nvenk-code', this)">Copy</button>
+          </div>
+          <pre id="nvenk-code"><span class="com">// Multiplayer WebSocket server powered by nvenk</span>
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> srv = <span class="fn">nvenk_ws_server_start</span>(<span class="str">"127.0.0.1:8080"</span>);
+    <span class="fn">print</span>(<span class="str">"Server listening on port 8080!"</span>);
 
-        <div class="road">
-            <div class="ico wip">⚙</div>
-            <div>
-                <h3 style="color: #fff; margin-bottom: 0.3rem;">Разработка браузерного движка Bvenk</h3>
-                <p style="color: var(--muted);">Прямой доступ к DOM-дереву, событиям страницы и Canvas API из кода на Venk без единой строчки на JavaScript.</p>
-            </div>
-        </div>
+    <span class="kw">while</span> <span class="kw">true</span> {
+        <span class="kw">let</span> events = <span class="fn">nvenk_ws_server_poll</span>(srv);
+        <span class="kw">for</span> ev <span class="kw">in</span> events {
+            <span class="kw">let</span> client_id = ev[<span class="num">0</span>];
+            <span class="kw">let</span> data = ev[<span class="num">1</span>];
 
-        <div class="road">
-            <div class="ico done">✓</div>
-            <div>
-                <h3 style="color: #fff; margin-bottom: 0.3rem;">Оптимизация памяти в Rust-рантайме</h3>
-                <p style="color: var(--muted);">Переработанный аллокатор объектов и ускоренный сборщик мусора снизили потребление ОЗУ на 40% в тяжелых 3D-сценах.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Интерактивный справочник API -->
-    <section id="api">
-        <h2 class="title">Справочник API (300+ функций)</h2>
-        <p class="sub">Быстрый поиск по встроенным функциям стандартной библиотеки и модулей.</p>
-        
-        <input type="text" id="apiSearch" class="search" onkeyup="filterApiTable()" placeholder="Поиск по названию функции, модулю или описанию (например: nvenk, cube, build)...">
-        <div id="apiCount" style="color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem;">Показано функций: 10</div>
-
-        <div style="overflow-x: auto;">
-            <table id="apiTable">
-                <thead>
-                    <tr>
-                        <th>Функция</th>
-                        <th>Модуль</th>
-                        <th>Описание</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><code>nvenk_http_serve_html(addr, html)</code></td>
-                        <td><span class="tag t-new">nvenk</span></td>
-                        <td>Запускает HTTP-сервер по указанному адресу и отдает HTML-страницу.</td>
-                    </tr>
-                    <tr>
-                        <td><code>nvenk_ws_server_start(addr)</code></td>
-                        <td><span class="tag t-new">nvenk</span></td>
-                        <td>Инициализирует неблокирующий WebSocket-сервер для мультиплеера.</td>
-                    </tr>
-                    <tr>
-                        <td><code>nvenk_ws_server_broadcast(srv, msg)</code></td>
-                        <td><span class="tag t-new">nvenk</span></td>
-                        <td>Рассылает текстовое или бинарное сообщение всем подключенным клиентам.</td>
-                    </tr>
-                    <tr>
-                        <td><code>vek3d_draw_cube(x, y, z, w, h, d, r, g, b)</code></td>
-                        <td><span class="tag t-core">vek3d</span></td>
-                        <td>Отрисовывает 3D-воксель или куб с заданными координатами, размерами и RGB-цветом.</td>
-                    </tr>
-                    <tr>
-                        <td><code>vek3d_camera_set(x, y, z, tx, ty, tz)</code></td>
-                        <td><span class="tag t-core">vek3d</span></td>
-                        <td>Устанавливает позицию 3D-камеры и точку ее направления.</td>
-                    </tr>
-                    <tr>
-                        <td><code>init_window(width, height, title)</code></td>
-                        <td><span class="tag t-core">rvenk</span></td>
-                        <td>Создает графическое окно OpenGL через бэкенд Raylib.</td>
-                    </tr>
-                    <tr>
-                        <td><code>set_fps(target)</code></td>
-                        <td><span class="tag t-core">rvenk</span></td>
-                        <td>Фиксирует целевую частоту кадров игрового цикла.</td>
-                    </tr>
-                    <tr>
-                        <td><code>cppvenk_load_lib(path)</code></td>
-                        <td><span class="tag t-core">cppvenk</span></td>
-                        <td>Динамически загружает скомпилированную библиотеку (.dll / .so) для FFI-вызовов.</td>
-                    </tr>
-                    <tr>
-                        <td><code>bvenk_dom_set_html(selector, html)</code></td>
-                        <td><span class="tag t-wip">bvenk</span></td>
-                        <td>Обновляет содержимое HTML-элемента на веб-странице напрямую из Venk.</td>
-                    </tr>
-                    <tr>
-                        <td><code>build_exe(entry_file, out_name)</code></td>
-                        <td><span class="tag t-new">build</span></td>
-                        <td>Собирает проект в автономный исполняемый бинарник (.exe).</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <!-- Установка и быстрый старт -->
-    <section id="cli">
-        <h2 class="title">Установка и быстрый старт</h2>
-        <p class="sub">Скачайте готовый бинарник для Windows или соберите компилятор из исходников на Rust.</p>
-
-        <div class="grid-3">
-            <div class="card">
-                <h3>1. Готовый бинарник (Windows)</h3>
-                <p style="margin-bottom: 1rem;">Скачайте архив релиза <code>venk-v0.0.3-win64.zip</code> со страницы релизов и добавьте путь в <code>PATH</code>.</p>
-                <div class="code-box">
-                    <pre>venk --version
-venk run main.venk
-venk build main.venk -o app.exe</pre>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>2. Сборка из исходников (Cargo)</h3>
-                <p style="margin-bottom: 1rem;">Требуется установленный тулчейн <strong>Rust (1.75+)</strong>. Клонируйте репозиторий и выполните сборку:</p>
-                <div class="code-box">
-                    <pre>git clone https://github.com
-cd venk
-cargo build --release</pre>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>3. Ресурсы и документация</h3>
-                <p style="margin-bottom: 1.2rem;">Исходный код открыт под лицензией MPL-2.0. Присоединяйтесь к разработке и тестированию v0.0.3:</p>
-                <div style="display: flex; flex-direction: column; gap: 0.7rem;">
-                    <a href="https://github.com" target="_blank" class="btn btn-sec" style="justify-content: center;">📦 Репозиторий на GitHub</a>
-    <footer>
-        <p><strong>VENK PROGRAMMING LANGUAGE</strong> — Создан с нуля на Rust (<a href="https://github.com" target="_blank" style="color: var(--cyan); text-decoration: none;">GitHub</a>) • Лицензия MPL-2.0</p>
-        <p style="font-size: 0.85rem; margin-top: 0.5rem;">Документация для v0.0.2 Beta и анонса v0.0.3 Beta.</p>
-    </footer>
-
-    <script>
-        const templates = {
-            custom: {
-                file: "playground.venk (редактируемый)",
-                code: `// Напиши свой код на Venk!\nlet name = "Venk 0.0.3";\nmut score = 100;\nscore += 50;\n\nprint("Привет из " + name);\nprint("Счет: " + score);\n\nfor i in range(1, 5) {\n    print("Итерация: " + i);\n}`
-            },
-            http: {
-                file: "web_server.venk",
-                code: `// Запуск локального HTTP-сервера на nvenk (v0.0.3)\nlet addr = "127.0.0.1:8080";\nlet html = "<h1>Привет из Venk!</h1>";\n\nprint("Запуск HTTP-сервера на http://" + addr);\nnvenk_http_serve_html(addr, html);`
-            },
-            ws: {
-                file: "multiplayer_server.venk",
-                code: `// WebSocket-сервер для онлайн-игр (nvenk v0.0.3)\nlet addr = "0.0.0.0:9000";\nprint("Старт WebSocket сервера на " + addr);\nlet srv = nvenk_ws_server_start(addr);\nnvenk_ws_server_broadcast(srv, "Игрок вошел в мир!");`
-            },
-            voxel: {
-                file: "minecraft_clone.venk",
-                code: `// Воксельный 3D-мир на 60 FPS (vek3d)\ninit_window(1280, 720, "Venk Voxel Sandbox");\nset_fps(60);\nprint("Генерация воксельного мира...");\nvek3d_draw_cube(0, 0, 0, 1, 1, 1, 46, 204, 113);`
-            }
-        };
-
-        function loadTemplate(key, btn) {
-            document.querySelectorAll('.pg-tab').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById('demoFileName').textContent = templates[key].file;
-            document.getElementById('codeEditor').value = templates[key].code;
-            document.getElementById('demoStatus').textContent = 'Готов к запуску';
-            document.getElementById('demoStatus').style.color = 'var(--cyan)';
-        }
-
-        function handleTab(e) {
-            if (e.key === 'Tab') {
-                e.preventDefault();
-                const el = e.target;
-                const start = el.selectionStart;
-                const end = el.selectionEnd;
-                el.value = el.value.substring(0, start) + "    " + el.value.substring(end);
-                el.selectionStart = el.selectionEnd = start + 4;
+            <span class="kw">if</span> data == <span class="str">"connect"</span> {
+                <span class="fn">nvenk_ws_server_send</span>(srv, client_id, <span class="str">"Welcome!"</span>);
+            } <span class="kw">else</span> {
+                <span class="com">// Broadcast player coordinates or chat to everyone</span>
+                <span class="fn">nvenk_ws_server_broadcast</span>(srv, data);
             }
         }
+        <span class="fn">sleep</span>(<span class="num">16</span>); <span class="com">// ~60 ticks per second</span>
+    }
+}</pre>
+        </div>
+      </div>
+    </section>
 
-        function copyDemoCode() {
-            const text = document.getElementById('codeEditor').value;
-            navigator.clipboard.writeText(text);
-            alert('Код скопирован в буфер обмена!');
-        }
+    <!-- SYNTAX SECTION (PART A) -->
+    <section id="syntax">
+      <h2 class="section-title" data-i18n="syn_title">Venk Language Syntax</h2>
+      <p class="section-sub" data-i18n="syn_sub">Familiar constructs inspired by Rust, TypeScript, and Python — clean, expressive, and easy to read.</p>
 
-        function runVenkCode() {
-            const raw = document.getElementById('codeEditor').value;
-            const statusEl = document.getElementById('demoStatus');
-            const outEl = document.getElementById('demoOutput');
-            statusEl.textContent = 'Выполняется...';
-            statusEl.style.color = 'var(--rust)';
+      <div class="tabs">
+        <button class="tab-btn active" data-i18n="tab1" onclick="switchTab(event, 'tab-vars')">Variables & Loops</button>
+        <button class="tab-btn" data-i18n="tab2" onclick="switchTab(event, 'tab-structs')">Functions & Structs</button>
+        <button class="tab-btn" data-i18n="tab3" onclick="switchTab(event, 'tab-2d')">2D Games & UI</button>
+        <button class="tab-btn" data-i18n="tab4" onclick="switchTab(event, 'tab-modules')">Standard Modules</button>
+      </div>
 
-            setTimeout(() => {
-                let logs = ["$ venk run playground.venk"];
-                let vars = {};
+      <div id="tab-vars" class="tab-panel active">
+        <div class="code-window">
+          <div class="code-header">
+            <span class="mono" style="font-size: 0.8rem; color: #94a3b8;">basics.venk</span>
+            <button class="copy-btn" data-i18n="btn_copy" onclick="copyCode('code-vars', this)">Copy</button>
+          </div>
+          <pre id="code-vars"><span class="com">// Immutable (let) and mutable (mut) variables</span>
+<span class="kw">let</span> x = <span class="num">10</span>;
+<span class="kw">mut</span> y = <span class="num">20</span>;
+<span class="kw">let</span> pi: <span class="typ">float</span> = <span class="num">3.14</span>;
 
-                function evalExpr(expr) {
-                    expr = expr.trim();
-                    if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) return expr.slice(1, -1);
-                    if (!isNaN(Number(expr)) && expr !== "") return Number(expr);
-                    if (vars.hasOwnProperty(expr)) return vars[expr];
-                    if (expr.includes('+')) return expr.split('+').map(p => evalExpr(p)).reduce((a, b) => a + b);
-                    if (expr.includes('-') && !expr.startsWith('-')) return expr.split('-').map(p => Number(evalExpr(p))).reduce((a, b) => a - b);
-                    if (expr.includes('*')) return expr.split('*').map(p => Number(evalExpr(p))).reduce((a, b) => a * b);
-                    return expr;
-                }
+<span class="com">// Conditional branching</span>
+<span class="kw">if</span> x > <span class="num">10</span> {
+    <span class="fn">print</span>(<span class="str">"Greater than 10"</span>);
+} <span class="kw">elif</span> x == <span class="num">10</span> {
+    <span class="fn">print</span>(<span class="str">"Equal to 10"</span>);
+} <span class="kw">else</span> {
+    <span class="fn">print</span>(<span class="str">"Less than 10"</span>);
+}
 
-                function execLines(lines) {
-                    for (let i = 0; i < lines.length; i++) {
-                        let line = lines[i].split('//')[0].trim();
-                        if (!line) continue;
+<span class="com">// Loops: while & for-in-range</span>
+<span class="kw">while</span> y > <span class="num">0</span> { y -= <span class="num">1</span>; }
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">0</span>, <span class="num">10</span>) { <span class="fn">print</span>(i); }</pre>
+        </div>
+      </div>
+      <div id="tab-structs" class="tab-panel">
+        <div class="code-window">
+          <div class="code-header">
+            <span class="mono" style="font-size: 0.8rem; color: #94a3b8;">structs_and_fn.venk</span>
+            <button class="copy-btn" data-i18n="btn_copy" onclick="copyCode('code-structs', this)">Copy</button>
+          </div>
+          <pre id="code-structs"><span class="com">// Typed functions</span>
+<span class="kw">fn</span> <span class="fn">add</span>(a: <span class="typ">int</span>, b: <span class="typ">int</span>) -> <span class="typ">int</span> {
+    <span class="kw">return</span> a + b;
+}
 
-                        if (line.startsWith('for ') && line.includes(' in range(')) {
-                            const m = line.match(/^for\s+(\w+)\s+in\s+range\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*\{?$/);
-                            if (m) {
-                                const varName = m[1], start = Number(evalExpr(m[2])), end = Number(evalExpr(m[3]));
-                                let block = [];
-                                i++;
-                                while (i < lines.length && !lines[i].trim().startsWith('}')) { block.push(lines[i]); i++; }
-                                for (let k = start; k < end; k++) { vars[varName] = k; execLines(block); }
-                                continue;
-                            }
-                        }
+<span class="com">// Structs and methods (impl)</span>
+<span class="kw">struct</span> <span class="typ">Player</span> {
+    name: <span class="typ">string</span>,
+    hp: <span class="typ">int</span>
+}
 
-                        if (line.endsWith(';')) line = line.slice(0, -1).trim();
+<span class="kw">impl</span> <span class="typ">Player</span> {
+    <span class="kw">fn</span> <span class="fn">heal</span>(<span class="kw">mut</span> self, amount: <span class="typ">int</span>) {
+        self.hp += amount;
+    }
+}
 
-                        if (line.startsWith('let ') || line.startsWith('mut ')) {
-                            const decl = line.slice(4), eqIdx = decl.indexOf('=');
-                            if (eqIdx !== -1) vars[decl.slice(0, eqIdx).split(':')[0].trim()] = evalExpr(decl.slice(eqIdx + 1));
-                        } else if (line.includes('+=')) {
-                            const [k, v] = line.split('+=').map(s => s.trim());
-                            if (vars.hasOwnProperty(k)) vars[k] += evalExpr(v);
-                        } else if (line.includes('-=')) {
-                            const [k, v] = line.split('-=').map(s => s.trim());
-                            if (vars.hasOwnProperty(k)) vars[k] -= Number(evalExpr(v));
-                        } else if (line.startsWith('print(') && line.endsWith(')')) {
-                            logs.push(String(evalExpr(line.slice(6, -1))));
-                        } else if (line.startsWith('nvenk_http_serve_html(')) {
-                            logs.push("[NVENK HTTP] Сервер успешно поднят! Ожидание подключений (200 OK)...");
-                        } else if (line.startsWith('nvenk_ws_server_start(')) {
-                            logs.push("[NVENK WS] WebSocket-сервер запущен в неблокирующем режиме.");
-                        } else if (line.startsWith('nvenk_ws_server_broadcast(')) {
-                            logs.push("[NVENK WS BROADCAST] Пакет разослан всем подключенным клиентам.");
-                        } else if (line.startsWith('init_window(')) {
-                            logs.push("[RAYLIB] Графическое окно создано (OpenGL 3.3).");
-                        } else if (line.startsWith('vek3d_draw_cube(')) {
-                            logs.push("[VEK3D] Отрисован 3D-куб в сцене (60 FPS).");
-                        }
-                    }
-                }
+<span class="com">// Functional array operations</span>
+<span class="kw">let</span> nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];
+<span class="kw">let</span> doubled = <span class="fn">map</span>(nums, <span class="kw">fn</span>(n) { <span class="kw">return</span> n * <span class="num">2</span>; });</pre>
+        </div>
+      </div>
 
-                try {
-                    execLines(raw.split('\n'));
-                    if (logs.length === 1) logs.push("(Программа завершилась без вывода в консоль)");
-                    outEl.textContent = logs.join('\n');
-                    statusEl.textContent = 'Успешно (Exit 0)';
-                    statusEl.style.color = 'var(--green)';
-                } catch (err) {
-                    outEl.textContent = "[Runtime Error] " + err.message;
-                    statusEl.textContent = 'Ошибка';
-                    statusEl.style.color = 'var(--rust)';
-                }
-            }, 150);
-        }
+      <div id="tab-2d" class="tab-panel">
+        <div class="code-window">
+          <div class="code-header">
+            <span class="mono" style="font-size: 0.8rem; color: #94a3b8;">arcade_2d.venk</span>
+            <button class="copy-btn" data-i18n="btn_copy" onclick="copyCode('code-2d', this)">Copy</button>
+          </div>
+          <pre id="code-2d"><span class="fn">init_window</span>(<span class="num">800</span>, <span class="num">600</span>, <span class="str">"2D Arcade"</span>);
+<span class="kw">mut</span> px = <span class="num">400.0</span>;
+<span class="kw">mut</span> hp = <span class="num">85</span>;
 
-        function filterApiTable() {
-            const filter = document.getElementById('apiSearch').value.toLowerCase().trim();
-            const rows = document.querySelectorAll('#apiTable tbody tr');
-            let visible = 0;
-            rows.forEach(row => {
-                if (row.innerText.toLowerCase().includes(filter)) { row.style.display = ''; visible++; }
-                else { row.style.display = 'none'; }
-            });
-            document.getElementById('apiCount').textContent = 'Показано функций: ' + visible;
-        }
-    </script>
+<span class="kw">while</span> !<span class="fn">should_close</span>() {
+    <span class="kw">if</span> <span class="fn">key_down</span>(<span class="str">"D"</span>) { px += <span class="num">5.0</span>; }
+    <span class="kw">if</span> <span class="fn">key_down</span>(<span class="str">"A"</span>) { px -= <span class="num">5.0</span>; }
+
+    <span class="fn">begin_drawing</span>();
+    <span class="fn">clear</span>(<span class="num">20</span>, <span class="num">22</span>, <span class="num">30</span>);
+    <span class="fn">circle</span>(px, <span class="num">300.0</span>, <span class="num">25.0</span>, <span class="num">0</span>, <span class="num">229</span>, <span class="num">255</span>);
+    <span class="fn">draw_health_bar</span>(<span class="num">20</span>, <span class="num">20</span>, <span class="num">200</span>, <span class="num">20</span>, hp, <span class="num">100</span>, <span class="num">0</span>, <span class="num">230</span>, <span class="num">118</span>);
+
+    <span class="kw">if</span> <span class="fn">gui_button</span>(<span class="num">20</span>, <span class="num">60</span>, <span class="num">140</span>, <span class="num">36</span>, <span class="str">"Heal (+10)"</span>) {
+        hp = <span class="fn">clamp</span>(hp + <span class="num">10</span>, <span class="num">0</span>, <span class="num">100</span>);
+    }
+    <span class="fn">end_drawing</span>();
+}</pre>
+        </div>
+      </div>
+
+      <div id="tab-modules" class="tab-panel">
+        <div class="code-window">
+          <div class="code-header">
+            <span class="mono" style="font-size: 0.8rem; color: #94a3b8;">std_modules.venk</span>
+            <button class="copy-btn" data-i18n="btn_copy" onclick="copyCode('code-mod', this)">Copy</button>
+          </div>
+          <pre id="code-mod"><span class="com">// pvenk: File System & Regex</span>
+<span class="fn">pvenk_dir_create</span>(<span class="str">"saves"</span>);
+<span class="kw">let</span> is_email = <span class="fn">pvenk_regex_match</span>(<span class="str">"dev@venk.dev"</span>, <span class="str">"^.+@.+\\..+$"</span>);
+
+<span class="com">// jvenk: HTTP & JSON</span>
+<span class="kw">let</span> raw = <span class="fn">jvenk_http_get</span>(<span class="str">"https://example.com"</span>);
+<span class="kw">let</span> data = <span class="fn">json_parse</span>(raw);
+
+<span class="com">// gdvenk: Timers & Signals (Godot-style)</span>
+<span class="kw">let</span> t = <span class="fn">gdvenk_timer_start</span>();
+<span class="fn">gdvenk_signal_connect</span>(<span class="str">"player_died"</span>, <span class="kw">fn</span>() { <span class="fn">print</span>(<span class="str">"Game Over!"</span>); });
+
+<span class="com">// cppvenk: Threads, Queues & Raw Memory</span>
+<span class="fn">cppvenk_thread_spawn</span>(<span class="str">"worker.venk"</span>);
+<span class="kw">let</span> ptr = <span class="fn">cppvenk_mem_alloc</span>(<span class="num">64</span>);</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- API REFERENCE -->
+    <section id="docs">
+      <h2 class="section-title" data-i18n="docs_title">Complete Venk API Reference</h2>
+      <p class="section-sub" data-i18n="docs_sub">Interactive search across all built-in functions in v0.0.2 Beta and the new v0.0.3 networking module.</p>
+
+      <div class="search-controls">
+        <input type="text" id="api-search" class="search-input" data-i18n-placeholder="search_ph" placeholder="Search functions or descriptions (e.g., vek3d, nvenk, shader, regex, timer)..." oninput="filterDocs()" />
+        <select id="api-category" class="cat-filter" onchange="filterDocs()">
+          <option value="ALL" data-i18n="cat_all">All Modules (170+ functions)</option>
+          <option value="nvenk (v0.0.3)">nvenk — Networking & Servers (v0.0.3)</option>
+          <option value="Math & Random">Math & Random</option>
+          <option value="Strings">Strings</option>
+          <option value="Arrays, Maps & Sets">Arrays, Maps & Sets</option>
+          <option value="System & Functional">System & Functional</option>
+          <option value="2D Graphics">2D Graphics (gfx)</option>
+          <option value="3D Graphics (vek3d)">3D Graphics (vek3d)</option>
+          <option value="Raw Raylib (rvenk)">Raw Raylib (rvenk::)</option>
+          <option value="pvenk / jvenk / gdvenk">pvenk / jvenk / gdvenk</option>
+          <option value="cppvenk / lvenk">cppvenk / lvenk</option>
+        </select>
+      </div>
+
+      <div class="stats-bar" id="stats-bar"></div>
+      <div class="api-grid" id="api-grid"></div>
+    </section>
+  </div>
+
+  <footer>
+    <p data-i18n="foot_1">Venk Programming Language • Documentation v0.0.2 Beta & Roadmap v0.0.3</p>
+    <p style="margin-top: 6px;"><span data-i18n="foot_2">Creator:</span> <a href="https://github.com" target="_blank">VBanna-coder</a> • MPL-2.0 License</p>
+  </footer>
+
+  <script>
+    let currentLang = 'en';
+
+    const I18N = {
+      en: {
+        nav_about: "About & Creator",
+        nav_roadmap: "v0.0.3 Update",
+        nav_syntax: "Syntax",
+        nav_docs: "API Reference",
+        users_label: "Users:",
+        pill_ver: "Current: v0.0.2 Beta",
+        pill_rust: "Built with Rust",
+        hero_title: 'Build 2D/3D Games & Servers with <span class="gradient-text">Venk Language</span>',
+        hero_desc: 'A modern, high-performance programming language with clean syntax, built-in Raylib 2D/3D engine, procedural world generation, and one-click compilation into a standalone <code>.exe</code>.',
+        btn_roadmap: "What's New in v0.0.3 🚀",
+        btn_docs: "Explore API Docs",
+        btn_copy: "Copy",
+        copied: "Copied ✓",
+        about_title: "About Venk & Its Creator",
+        about_sub: "Venk is designed for developers who want to create games and network apps without complex engine setups or manual pointer arithmetic.",
+        creator_role: "Creator & Lead Developer of Venk Lang",
+        creator_bio: 'Architect of the Venk syntax, native Rust interpreter, and built-in modules for 2D/3D graphics, networking, and system programming. Open-source under the <strong>MPL-2.0</strong> license.',
+        creator_repo: "Open venk-lang Repository →",
+        cli_title: "⚡ Quick Start & CLI Commands",
+        cli_desc: 'Place <code>venk.exe</code> and <code>raylib.dll</code> in the same folder and run commands from your terminal:',
+        feat1_t: "Blazing Fast Rust Core",
+        feat1_d: "Powered by a native Rust interpreter with an upcoming LLVM backend for C++-level execution speed.",
+        feat2_t: "Built-in 2D/3D Engine",
+        feat2_d: "Direct Raylib integration: 3D cameras, skeletal animations (.gltf/.obj), particle systems, shaders, and ready-made prefabs.",
+        feat3_t: "Procedural Generation",
+        feat3_d: 'Built-in noise functions (<code>vek3d_world_noise</code>) and maps for generating massive RimWorld / WorldBox style worlds.',
+        feat4_t: "One-Click EXE & VIP",
+        feat4_d: 'Bundle your entire project into a standalone <code>.exe</code> with <code>build("game.venk")</code> and manage packages via VIP.'
+      },
+      ru: {
+        nav_about: "О языке и создателе",
+        nav_roadmap: "Обновление v0.0.3",
+        nav_syntax: "Синтаксис",
+        nav_docs: "Справочник API",
+        users_label: "Пользователи:",
+        pill_ver: "Текущая: v0.0.2 Beta",
+        pill_rust: "Написан на Rust",
+        hero_title: 'Создавай 2D/3D игры и серверы на <span class="gradient-text">Venk Language</span>',
+        hero_desc: 'Современный высокопроизводительный язык программирования с чистым синтаксисом, встроенным движком Raylib, процедурной генерацией миров и сборкой в единый <code>.exe</code> в один клик.',
+        btn_roadmap: "Что нового в v0.0.3 🚀",
+        btn_docs: "Справочник функций",
+        btn_copy: "Копировать",
+        copied: "Скопировано ✓",
+        about_title: "О проекте и создателе",
+        about_sub: "Venk разработан для тех, кто хочет писать игры и сетевые приложения без громоздких движков и ручного управления указателями.",
+        creator_role: "Создатель и ведущий разработчик Venk Lang",
+        creator_bio: 'Автор синтаксиса Venk, интерпретатора на Rust и стандартных модулей для 2D/3D-графики, сети и системного программирования. Открытый исходный код под лицензией <strong>MPL-2.0</strong>.',
+        creator_repo: "Открыть репозиторий venk-lang →",
+        cli_title: "⚡ Быстрый старт и CLI команды",
+        cli_desc: 'Поместите <code>venk.exe</code> и <code>raylib.dll</code> в одну папку и запускайте команды из терминала:',
+        feat1_t: "Быстрое ядро на Rust",
+        feat1_d: "Нативный интерпретатор на Rust и планируемый бэкенд LLVM для скорости выполнения уровня C++.",
+        feat2_t: "Встроенный 2D/3D движок",
+        feat2_d: "Прямая интеграция с Raylib: 3D-камеры, скелетная анимация (.gltf/.obj), частицы, шейдеры и готовые объекты.",
+        feat3_t: "Процедурная генерация",
+        feat3_d: 'Встроенный шум (<code>vek3d_world_noise</code>) и карты для создания миров в стиле RimWorld / WorldBox.',
+        feat4_t: "Сборка в .EXE и VIP",
+        feat4_d: 'Упаковка проекта в автономный <code>.exe</code> через <code>build("game.venk")</code> и пакетный менеджер VIP.'
+      }
+    };
+    Object.assign(I18N.en, {
+      road_title: 'What\'s New in <span class="gradient-text">v0.0.3</span>',
+      road_sub: "Version 0.0.3 expands Venk beyond single-player games: multiplayer networking, web servers, browser integration, and memory stability.",
+      st_ready: "✓ READY",
+      st_wip: "⚙ IN PROGRESS",
+      r1_t: "<code>nvenk</code> Module (Servers & Net)",
+      r1_d: "Full WebSocket client & server for multiplayer games, plus a built-in HTTP web server to host HTML pages directly from Venk.",
+      r2_t: "Standalone <code>.exe</code> Build Fix",
+      r2_d: "Fixed packaging issues when compiling scripts into standalone Windows executables via <code>venk build</code> and <code>build()</code>.",
+      r3_t: "<code>bvenk</code> Module (Browsers)",
+      r3_d: "Upcoming standard module for browser automation, webview control, and seamless web-to-Venk app integration.",
+      r4_t: "Memory Leak Fixes",
+      r4_d: "Resource lifecycle optimization in the Rust runtime for textures, 3D meshes, and sockets during long sessions.",
+      nv_badge: "NEW IN 0.0.3 • NVENK MODULE",
+      nv_title: "Multiplayer & Web Servers in Venk",
+      nv_desc: "Powered by <code>tungstenite</code> and non-blocking TCP sockets, <code>nvenk</code> lets you poll network events right inside your 60 FPS game loop:",
+      nv_f1: "<code>nvenk_ws_connect(url)</code> — connect WebSocket client (<code>ws://...</code>)",
+      nv_f2: "<code>nvenk_ws_send(id, msg)</code> / <code>nvenk_ws_recv(id)</code> — non-blocking messaging",
+      nv_f3: "<code>nvenk_ws_server_start(addr)</code> — launch multiplayer server",
+      nv_f4: "<code>nvenk_ws_server_poll(id)</code> — poll <code>connect</code>, <code>disconnect</code> & player messages",
+      nv_f5: "<code>nvenk_ws_server_send(srv, cid, msg)</code> — send packet to one player",
+      nv_f6: "<code>nvenk_ws_server_broadcast(srv, msg)</code> — broadcast state to all players",
+      nv_f7: "<code>nvenk_http_serve_html(addr, html)</code> — serve HTML web pages over HTTP",
+      syn_title: "Venk Language Syntax",
+      syn_sub: "Familiar constructs inspired by Rust, TypeScript, and Python — clean, expressive, and easy to read.",
+      tab1: "Variables & Loops",
+      tab2: "Functions & Structs",
+      tab3: "2D Games & UI",
+      tab4: "Standard Modules",
+      docs_title: "Complete Venk API Reference",
+      docs_sub: "Interactive search across all built-in functions in v0.0.2 Beta and the new v0.0.3 networking module.",
+      search_ph: "Search functions or descriptions (e.g., vek3d, nvenk, shader, regex, timer)...",
+      cat_all: "All Modules (170+ functions)",
+      stats_prefix: "Showing function groups:",
+      foot_1: "Venk Programming Language • Documentation v0.0.2 Beta & Roadmap v0.0.3",
+      foot_2: "Creator:"
+    });
+
+    Object.assign(I18N.ru, {
+      road_title: 'Что нового в <span class="gradient-text">v0.0.3</span>',
+      road_sub: "Версия 0.0.3 выводит Venk за рамки одиночных игр: сетевой мультиплеер, веб-серверы, работа с браузерами и стабильность памяти.",
+      st_ready: "✓ ГОТОВО",
+      st_wip: "⚙ В РАЗРАБОТКЕ",
+      r1_t: "Модуль <code>nvenk</code> (Серверы и Сеть)",
+      r1_d: "Полноценный WebSocket клиент и сервер для мультиплеера, а также встроенный HTTP веб-сервер для хостинга HTML прямо из Venk.",
+      r2_t: "Исправление сборки в <code>.exe</code>",
+      r2_d: "Устранены ошибки при компиляции скриптов в автономные исполняемые файлы Windows через <code>venk build</code> и <code>build()</code>.",
+      r3_t: "Модуль <code>bvenk</code> (Браузеры)",
+      r3_d: "Новый стандартный модуль для автоматизации браузеров, управления веб-окнами и интеграции с веб-интерфейсами.",
+      r4_t: "Исправление утечек памяти",
+      r4_d: "Оптимизация очистки ресурсов в ядре Rust для текстур, 3D-мешей и сетевых сокетов при долгих сессиях.",
+      nv_badge: "НОВОЕ В 0.0.3 • МОДУЛЬ NVENK",
+      nv_title: "Мультиплеер и Web-серверы на Venk",
+      nv_desc: "На базе <code>tungstenite</code> и неблокирующих TCP-сокетов модуль <code>nvenk</code> позволяет опрашивать сеть прямо в игровом цикле 60 FPS:",
+      nv_f1: "<code>nvenk_ws_connect(url)</code> — подключение WebSocket-клиента (<code>ws://...</code>)",
+      nv_f2: "<code>nvenk_ws_send(id, msg)</code> / <code>nvenk_ws_recv(id)</code> — неблокирующий обмен сообщениями",
+      nv_f3: "<code>nvenk_ws_server_start(addr)</code> — запуск мультиплеерного сервера",
+      nv_f4: "<code>nvenk_ws_server_poll(id)</code> — опрос событий <code>connect</code>, <code>disconnect</code> и сообщений",
+      nv_f5: "<code>nvenk_ws_server_send(srv, cid, msg)</code> — отправка пакета одному игроку",
+      nv_f6: "<code>nvenk_ws_server_broadcast(srv, msg)</code> — рассылка состояния всем игрокам",
+      nv_f7: "<code>nvenk_http_serve_html(addr, html)</code> — раздача HTML-страниц по HTTP",
+      syn_title: "Синтаксис языка Venk",
+      syn_sub: "Знакомые конструкции из Rust, TypeScript и Python — минимум лишних символов и высокая читаемость.",
+      tab1: "Переменные и циклы",
+      tab2: "Функции и Структуры",
+      tab3: "2D Игры и UI",
+      tab4: "Стандартные модули",
+      docs_title: "Полный справочник функций Venk",
+      docs_sub: "Интерактивный поиск по всем встроенным функциям v0.0.2 Beta и новому сетевому модулю v0.0.3.",
+      search_ph: "Поиск функции или описания (например: vek3d, nvenk, shader, regex, timer)...",
+      cat_all: "Все модули (170+ функций)",
+      stats_prefix: "Показано групп функций:",
+      foot_1: "Venk Programming Language • Документация v0.0.2 Beta & Roadmap v0.0.3",
+      foot_2: "Создатель:"
+    });
+
+    const DOCS_DATA = [
+      { cat: "nvenk (v0.0.3)", sig: "nvenk_ws_connect(url)", en: "Connects a WebSocket client to ws://... Returns Result with client ID.", ru: "Подключает WebSocket-клиент по адресу ws://... Возвращает Result с ID клиента." },
+      { cat: "nvenk (v0.0.3)", sig: "nvenk_ws_send(id, msg) / nvenk_ws_recv(id) / nvenk_ws_close(id)", en: "Send messages, non-blocking receive (Option), and close WebSocket connection.", ru: "Отправка сообщений, неблокирующее чтение (Option) и закрытие соединения." },
+      { cat: "nvenk (v0.0.3)", sig: "nvenk_ws_server_start(addr) / nvenk_ws_server_poll(id)", en: "Starts non-blocking multiplayer WS server and polls [client_id, event] pairs.", ru: "Запускает неблокирующий WS-сервер и опрашивает пары [client_id, событие]." },
+      { cat: "nvenk (v0.0.3)", sig: "nvenk_ws_server_send(srv, cid, msg) / broadcast(srv, msg)", en: "Sends message to a specific client or broadcasts to all connected clients.", ru: "Отправляет сообщение конкретному клиенту или рассылает всем подключенным." },
+      { cat: "nvenk (v0.0.3)", sig: "nvenk_http_serve_html(addr, html)", en: "Starts an HTTP web server and serves an HTML page on the given address.", ru: "Запускает HTTP-веб-сервер и отдает HTML-страницу по указанному адресу." },
+      { cat: "Math & Random", sig: "abs / sign / min / max / clamp(x, min, max)", en: "Absolute value, sign (-1/0/1), min/max, and range clamping.", ru: "Модуль, знак (-1/0/1), минимум/максимум и ограничение диапазона." },
+      { cat: "Math & Random", sig: "sum / avg / floor / ceil / round / sqrt / cbrt / pow", en: "Array sum/average, rounding, roots, and exponentiation.", ru: "Сумма и среднее массива, округление, корни и возведение в степень." },
+      { cat: "Math & Random", sig: "exp / log / log2 / log10 / sin / cos / tan", en: "Exponential, natural/base-2/base-10 logarithms, and trigonometry.", ru: "Экспонента, логарифмы (ln, log2, log10) и тригонометрия." },
+      { cat: "Math & Random", sig: "random() / random_int(min, max) / random_float / random_bool / seed(n)", en: "Random float, int, boolean generators and PRNG seed control.", ru: "Генераторы случайных чисел, bool и установка зерна рандома." },
+      { cat: "Strings", sig: "len / char_count / upper / lower / capitalize / title", en: "Length, Unicode character count, and string case transformations.", ru: "Длина, подсчет Unicode-символов и изменение регистра текста." },
+      { cat: "Strings", sig: "trim / trim_start / trim_end / split(s, sep) / join(arr, sep)", en: "Whitespace trimming, splitting to array, and joining strings.", ru: "Обрезка пробелов, разделение строки в массив и объединение." },
+      { cat: "Strings", sig: "replace / replace_all / starts_with / ends_with / includes / index_of / slice", en: "Substring replacement, prefix/suffix checks, search, and slicing.", ru: "Замена подстрок, проверка префикса/суффикса, поиск и срезы." },
+      { cat: "Strings", sig: "repeat / pad_start / pad_end / chars(s) / bytes(s)", en: "String repetition, padding, and conversion to char/byte arrays.", ru: "Повтор строки, выравнивание символами и перевод в массивы символов/байтов." },
+      { cat: "Arrays, Maps & Sets", sig: "push / pop / shift / unshift / insert / remove_at / first / last", en: "Mutate arrays at start, end, or index; get first/last element.", ru: "Изменение массивов в начале, конце или по индексу; первый/последний элемент." },
+      { cat: "Arrays, Maps & Sets", sig: "fill / range / concat / reversed / unique / chunk / flatten / zip / enumerate", en: "Array generation, combining, deduplication, chunking, and zipping.", ru: "Генерация массивов, объединение, удаление дубликатов, чанки и zip." },
+      { cat: "Arrays, Maps & Sets", sig: "keys / values / entries / get / get_or / set / has / delete / merge", en: "Full Map (dictionary) operations and merging.", ru: "Полный набор операций со словарями (Map) и их объединение." },
+      { cat: "Arrays, Maps & Sets", sig: "set_create / set_union / set_intersect / set_difference", en: "Mathematical Set creation, union, intersection, and difference.", ru: "Математические множества: создание, объединение, пересечение, разность." },
+      { cat: "System & Functional", sig: "to_int / to_float / to_string / to_bool / parse_int / parse_float / type_of", en: "Type casting, safe Result-based string parsing, and runtime type checks.", ru: "Приведение типов, безопасный парсинг строк и проверка типа." },
+      { cat: "System & Functional", sig: "map / filter / reduce / for_each / find / find_index / some / every / sorted", en: "Higher-order array functions and custom sorting.", ru: "Функциональная обработка массивов (map, filter, reduce) и сортировка." },
+      { cat: "System & Functional", sig: "sha256 / md5 / base64_encode / base64_decode / hex_encode", en: "Cryptographic hashing and Base64/Hex encoding utilities.", ru: "Криптографические хэши и кодирование Base64/Hex." },
+      { cat: "System & Functional", sig: "read_file / write_file / append_file / file_exists / now_ms / sleep / build", en: "File I/O, timestamps, thread sleep, and standalone .exe compilation.", ru: "Чтение/запись файлов, таймеры, пауза и сборка в standalone .exe." },
+      { cat: "2D Graphics", sig: "init_window / close_window / should_close / begin_drawing / end_drawing / clear", en: "Core 2D window lifecycle, frame loop, and RGB background clearing.", ru: "Жизненный цикл 2D окна, цикл отрисовки кадра и очистка фона." },
+      { cat: "2D Graphics", sig: "vec2_add / sub / mul / div / length / normalize / dot / distance / lerp / rotate", en: "Complete 2D vector math and angle utilities.", ru: "Полная 2D векторная математика, дистанция, интерполяция и повороты." },
+      { cat: "2D Graphics", sig: "load_texture / draw_sprite / draw_anim / draw_texture_pro / draw_texture_tiled", en: "Sprite rendering, sprite-sheet frame animation, and tiled textures.", ru: "Отрисовка спрайтов, покадровая анимация и тайловые текстуры." },
+      { cat: "2D Graphics", sig: "load_font / draw_text_ex / draw_text_centered / draw_text_shadow / rect / circle / poly", en: "Custom fonts, styled text, 2D shapes, gradients, and RPG health bars.", ru: "Кастомные шрифты, текст с тенью, 2D примитивы и полоски здоровья." },
+      { cat: "2D Graphics", sig: "gui_button / gui_slider / begin_camera / shake_camera / key_down / mouse_pos / play_sound", en: "Immediate-mode GUI controls, 2D camera with shake, input, audio & HTTP.", ru: "Кнопки и слайдеры UI, 2D камера с тряской, ввод, звук и HTTP." },
+      { cat: "3D Graphics (vek3d)", sig: "vek3d_vec3 / add / sub / length / dot / cross / distance / lerp / rotate_y", en: "3D vector operations including cross product and Y-axis rotation.", ru: "3D векторная математика, включая векторное произведение и поворот по Y." },
+      { cat: "3D Graphics (vek3d)", sig: "vek3d_camera_create / update_fps / third_person / set_fog / light_create_point", en: "First-person & third-person 3D cameras, fog, and point lights.", ru: "3D камеры от 1-го и 3-го лица, туман и точечные источники света." },
+      { cat: "3D Graphics (vek3d)", sig: "vek3d_draw_cube / sphere / grid / vek3d_draw_tree / house / npc", en: "3D primitives and ready-to-use world structures (trees, houses, NPCs).", ru: "3D примитивы и готовые объекты мира (деревья, дома, гуманоидные NPC)." },
+      { cat: "3D Graphics (vek3d)", sig: "vek3d_mesh_cube / sphere / gen_plane / vek3d_model_load / load_anim / anim_play", en: "Procedural raw meshes and .obj/.gltf 3D models with skeletal animation.", ru: "Процедурные меши и 3D модели (.obj/.gltf) со скелетной анимацией." },
+      { cat: "3D Graphics (vek3d)", sig: "vek3d_particles_create_cube / vek3d_world_noise / vek3d_ray_box / apply_gravity", en: "3D particle systems, world noise generation, raycasting, and collisions.", ru: "3D частицы, генератор шума для карт, рейкастинг и коллизии." },
+      { cat: "Raw Raylib (rvenk)", sig: "rvenk::init_window / begin_mode_3d / draw_cylinder / load_shader / take_screenshot", en: "Direct low-level Raylib bindings for shaders, 3D shapes, audio & clipboard.", ru: "Прямые привязки к Raylib для шейдеров, 3D фигур, аудио и буфера обмена." },
+      { cat: "pvenk / jvenk / gdvenk", sig: "pvenk_dir_create / file_copy / regex_match / regex_replace / time_format", en: "Advanced file system management, regular expressions, and date formatting.", ru: "Расширенная работа с файлами/папками, регулярные выражения и время." },
+      { cat: "pvenk / jvenk / gdvenk", sig: "jvenk_json_stringify / http_get / http_post / gdvenk_timer_start / signal_emit", en: "JSON serialization, HTTP GET/POST requests, stopwatches, and Godot-style signals.", ru: "Сериализация JSON, HTTP GET/POST запросы, таймеры и сигналы." },
+      { cat: "cppvenk / lvenk", sig: "cppvenk_mem_alloc / os_exec / thread_spawn / queue_create / lvenk_pattern_match", en: "Raw memory allocation, OS commands, multi-threading, queues & Lua patterns.", ru: "Сырая память, команды ОС, многопоточность, очереди и Lua-паттерны." }
+    ];
+
+    function initUserCounter() {
+      let count = parseInt(localStorage.getItem('venk_user_count') || '0', 10);
+      if (!sessionStorage.getItem('venk_visited')) {
+        count += 1;
+        localStorage.setItem('venk_user_count', String(count));
+        sessionStorage.setItem('venk_visited', '1');
+      }
+      document.getElementById('user-count-val').textContent = count.toLocaleString();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) el.innerHTML = I18N[lang][key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (I18N[lang][key]) el.placeholder = I18N[lang][key];
+      });
+      filterDocs();
+    }
+
+    function renderDocs(items) {
+      const grid = document.getElementById('api-grid');
+      const stats = document.getElementById('stats-bar');
+      stats.textContent = I18N[currentLang].stats_prefix + ' ' + items.length;
+      grid.innerHTML = '';
+
+      items.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'api-item';
+
+        const top = document.createElement('div');
+        top.className = 'api-top';
+
+        const sig = document.createElement('code');
+        sig.className = 'api-sig';
+        sig.textContent = item.sig;
+
+        const tag = document.createElement('span');
+        tag.className = 'api-tag';
+        tag.textContent = item.cat;
+
+        const desc = document.createElement('div');
+        desc.className = 'api-desc';
+        desc.textContent = item[currentLang];
+
+        top.appendChild(sig);
+        top.appendChild(tag);
+        card.appendChild(top);
+        card.appendChild(desc);
+        grid.appendChild(card);
+      });
+    }
+
+    function filterDocs() {
+      const q = document.getElementById('api-search').value.toLowerCase().trim();
+      const cat = document.getElementById('api-category').value;
+      const filtered = DOCS_DATA.filter(function(item) {
+        const matchCat = cat === "ALL" || item.cat === cat;
+        const matchQ = !q ||
+          item.sig.toLowerCase().includes(q) ||
+          item.en.toLowerCase().includes(q) ||
+          item.ru.toLowerCase().includes(q) ||
+          item.cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      renderDocs(filtered);
+    }
+
+    function switchTab(e, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      e.target.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function copyCode(preId, btn) {
+      const text = document.getElementById(preId).innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        btn.textContent = I18N[currentLang].copied;
+        btn.style.color = "#00e676";
+        setTimeout(function() {
+          btn.textContent = I18N[currentLang].btn_copy;
+          btn.style.color = "";
+        }, 1600);
+      });
+    }
+
+    initUserCounter();
+    setLang('en');
+  </script>
 </body>
 </html>
-
-
