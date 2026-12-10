@@ -1,0 +1,37 @@
+[package]
+name = "venk"
+version = "0.0.3"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+rustyline = "13.0"
+raylib = { version = "5.5", default-features = false, features = ["nobuild"] }
+ureq = "2.9"
+serde_json = "1.0"
+regex = "1.10"
+chrono = "0.4"
+
+# Для модуля bvenk (WebView2) и фикса консоли при запуске .exe
+webview2-com = "0.39.1"
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+] }
+
+# Опционально: для сжатия скрипта при сборке в .exe и WebSockets в nvenk
+flate2 = "1.0"
+tungstenite = "0.24"
+
+[build-dependencies]
+winres = "0.1"
+
+[profile.release]
+opt-level = 3       # Максимальная скорость выполнения интерпретатора (вместо "z")
+lto = true          # Оптимизация на этапе линковки
+codegen-units = 1   # Лучшая оптимизация всего бинарника
+strip = true        # Удаление отладочной информации

@@ -1,0 +1,71 @@
+{
+    "scopeName": "source.venk",
+    "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        { "include": "#keywords" },
+        { "include": "#modules" },
+        { "include": "#functions" }
+    ],
+    "repository": {
+        "comments": {
+            "match": "//.*",
+            "name": "comment.line.double-slash.venk"
+        },
+        "keywords": {
+            "patterns": [
+                {
+                    "match": "\\b(if|elif|else|match|for|in|while|loop|break|continue|return|try|catch|throw|async|await)\\b",
+                    "name": "keyword.control.flow.venk"
+                },
+                {
+                    "match": "\\b(let|mut|const|fn|struct|enum|impl|trait|type|import|from|as|pub|use|vip|vipc)\\b",
+                    "name": "storage.modifier.declaration.venk"
+                },
+                {
+                    "match": "\\b(int|float|bool|char|string|any|Result|Option)\\b",
+                    "name": "entity.name.type.venk"
+                },
+                {
+                    "match": "\\b(true|false|null|self|and|or|not|is|sizeof)\\b",
+                    "name": "constant.language.venk"
+                }
+            ]
+        },
+        "modules": {
+            "patterns": [
+                {
+                    "match": "\\b(rvenk)::",
+                    "captures": {
+                        "1": { "name": "support.class.module.venk" }
+                    }
+                },
+                {
+                    "match": "\\b(vek3d|nvenk|bvenk|pvenk|jvenk|gdvenk|cppvenk|lvenk)_[a-zA-Z0-9_]+\\b",
+                    "name": "support.function.builtin.venk"
+                }
+            ]
+        },
+        "strings": {
+            "patterns": [
+                {
+                    "begin": "\"",
+                    "end": "\"",
+                    "name": "string.quoted.double.venk",
+                    "patterns": [
+                        { "match": "\\\\.", "name": "constant.character.escape.venk" }
+                    ]
+                }
+            ]
+        },
+        "numbers": {
+            "match": "\\b\\d+(\\.\\d+)?\\b",
+            "name": "constant.numeric.venk"
+        },
+        "functions": {
+            "match": "\\b([a-zA-Z_]\\w*)\\s*(?=\\()",
+            "name": "entity.name.function.venk"
+        }
+    }
+}
