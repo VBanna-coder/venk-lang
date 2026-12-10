@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venk 0.0.3 — Язык программирования на Rust</title>
+  <style>
+    :root {
+      --bg: #111215;
+      --bg-alt: #181a1f;
+      --border: #2a2d35;
+      --text: #e2e4e9;
+      --muted: #8b909a;
+      --accent: #e06c38;
+      --accent-hover: #f07b47;
+      --code-bg: #0c0d0f;
+      --kw: #ff7b72;
+      --fn: #d2a8ff;
+      --str: #a5d6ff;
+      --num: #79c0ff;
+      --com: #6e7681;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 15px;
+    }
+
+    .nav-links a {
+      color: var(--text);
+    }
+    .nav-links a:hover {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .lang-btn {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .lang-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Release Notice */
+    .release-bar {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      margin-top: 28px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 40px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 15px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-alt);
+      color: var(--text);
+    }
+    .btn:hover {
+      border-color: var(--text);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    /* Sections */
+    section {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    /* Capabilities List */
+    .caps-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    .caps-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .caps-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mod-tag {
+      font-family: ui-monospace, monospace;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 13px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* Code Examples */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--code-bg);
+    }
+
+    .code-box {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .example-pane {
+      display: none;
+    }
+    .example-pane.active {
+      display: block;
+    }
+
+    /* CLI block */
+    .cli-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .cli-item {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 4px;
+    }
+
+    .cli-item code {
+      font-family: ui-monospace, monospace;
+      color: var(--accent);
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .cli-item span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer {
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <div class="logo">venk<span>::</span>lang</div>
+      <div class="nav-links">
+        <a href="#capabilities" data-i18n="nav_caps">Возможности</a>
+        <a href="#examples" data-i18n="nav_examples">Примеры</a>
+        <a href="https://github.com" target="_blank" data-i18n="nav_syntax">Синтаксис ↗</a>
+        <a href="https://github.com" target="_blank">GitHub</a>
+        <button class="lang-btn" id="langToggle">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="release-bar">
+      <div data-i18n="release_text">
+        <strong>Venk 0.0.3</strong> вышел <strong>10 декабря 2026</strong> — в день рождения автора! Добавлены движок браузеров (<code>bvenk</code>) и WebSocket/HTTP серверы (<code>nvenk</code>).
+      </div>
+      <a href="https://github.com" target="_blank" data-i18n="release_link">Скачать релиз →</a>
+    </div>
+
+    <div class="hero">
+      <h1 data-i18n="hero_title">Язык программирования Venk</h1>
+      <p class="subtitle" data-i18n="hero_sub">
+        Интерпретируемый язык на Rust с встроенным 2D/3D движком Raylib, сетью, генерацией миров и возможностью собирать собственные браузеры на WebView2.
+      </p>
+      <div class="actions">
+        <a href="https://github.com" target="_blank" class="btn btn-primary" data-i18n="btn_download">Скачать v0.0.3 (Windows)</a>
+        <a href="https://github.com" target="_blank" class="btn" data-i18n="btn_cheatsheet">Открыть шпаргалку по синтаксису</a>
+      </div>
+    </div>
+
+    <section id="examples">
+      <h2 data-i18n="sec_examples">Примеры кода</h2>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'ex-browser')" data-i18n="tab_browser">Браузер (bvenk)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex-2d')" data-i18n="tab_2d">2D Игра (gfx)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex-3d')" data-i18n="tab_3d">3D Сцена (vek3d)</button>
+        <button class="tab-btn" onclick="openTab(event, 'ex-net')" data-i18n="tab_net">Сервер (nvenk)</button>
+      </div>
+
+      <div id="ex-browser" class="example-pane active">
+        <div class="code-box">
+          <button class="copy-btn" onclick="copyCode(this)" data-i18n="copy">Копировать</button>
+          <pre>fn main() {
+    init_window(1280, 800, "Venk Browser");
+    set_window_resizable();
+    set_fps(60);
+
+    // Создаем вкладку WebView2 с отступом 90px сверху
+    let tab = bvenk::create("https://vbanna-coder.github.io/venk-lang/", 90);
+
+    while not should_close() {
+        begin_drawing();
+        clear(32, 33, 36);
+
+        // Рисуем интерфейс браузера (вкладки, кнопки, адресная строка) на Raylib
+        let active = bvenk::draw_browser_ui(tab);
+
+        end_drawing();
+    }
+
+    close_window();
+}</pre>
+        </div>
+      </div>
+
+      <div id="ex-2d" class="example-pane">
+        <div class="code-box">
+          <button class="copy-btn" onclick="copyCode(this)" data-i18n="copy">Копировать</button>
+          <pre>fn main() {
+    init_window(800, 600, "Venk 2D");
+    set_fps(60);
+
+    mut x = 380.0;
+    mut y = 280.0;
+
+    while not should_close() {
+        let dt = time_delta();
+        if key_down("D") { x += 250.0 * dt; }
+        if key_down("A") { x -= 250.0 * dt; }
+        if key_down("W") { y -= 250.0 * dt; }
+        if key_down("S") { y += 250.0 * dt; }
+
+        begin_drawing();
+        clear(20, 22, 26);
+        rect_rounded(x, y, 40, 40, 0.2, 224, 108, 56);
+        text("WASD - движение", 20, 20, 20, 200, 200, 200);
+        end_drawing();
+    }
+
+    close_window();
+}</pre>
+        </div>
+      </div>
+
+      <div id="ex-3d" class="example-pane">
+        <div class="code-box">
+          <button class="copy-btn" onclick="copyCode(this)" data-i18n="copy">Копировать</button>
+          <pre>fn main() {
+    init_window(1024, 768, "Venk 3D");
+    set_fps(60);
+
+    let cam = vek3d_camera_create(0.0, 5.0, 10.0, 0.0, 0.0, 0.0, 60.0);
+
+    while not should_close() {
+        let dt = time_delta();
+        vek3d_camera_update_fps(cam, dt, 8.0, 0.15);
+
+        begin_drawing();
+        clear(15, 18, 24);
+
+        vek3d_camera_begin(cam);
+        vek3d_draw_grid(20, 1.0);
+        vek3d_draw_cube(0.0, 1.0, 0.0, 2.0, 2.0, 2.0, 224, 108, 56);
+        vek3d_draw_tree(4.0, 0.0, -3.0);
+        vek3d_camera_end();
+
+        text("ПКМ + WASD для обзора", 20, 20, 18, 220, 220, 220);
+        end_drawing();
+    }
+
+    close_window();
+}</pre>
+        </div>
+      </div>
+
+      <div id="ex-net" class="example-pane">
+        <div class="code-box">
+          <button class="copy-btn" onclick="copyCode(this)" data-i18n="copy">Копировать</button>
+          <pre>fn main() {
+    let srv = nvenk::ws_server_start("127.0.0.1:8080")?;
+    print("WebSocket сервер запущен на 127.0.0.1:8080");
+
+    loop {
+        let events = nvenk::ws_server_poll(srv);
+        for ev in events {
+            let client_id = ev[0];
+            let msg = ev[1];
+            print("Клиент {client_id}: {msg}");
+            nvenk::ws_server_broadcast(srv, "Игрок {client_id}: {msg}");
+        }
+        sleep(16);
+    }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities">
+      <h2 data-i18n="sec_caps">Возможности и модули</h2>
+      <table class="caps-table">
+        <tr>
+          <td><span class="mod-tag">bvenk::</span></td>
+          <td data-i18n="cap_bvenk">Встроенный движок браузера на базе WebView2. Позволяет открывать сайты, загружать свой HTML, выполнять JS-код и рисовать вкладки с панелью управления через Raylib.</td>
+        </tr>
+        <tr>
+          <td><span class="mod-tag">nvenk::</span></td>
+          <td data-i18n="cap_nvenk">Сетевой модуль: неблокирующие WebSocket-сервер и клиент для мультиплеера, а также встроенный HTTP-сервер для раздачи страниц.</td>
+        </tr>
+        <tr>
+          <td><span class="mod-tag">gfx / rvenk::</span></td>
+          <td data-i18n="cap_gfx">2D-графика на Raylib 5.5: спрайты, шейдеры, камера, звук, коллизии, GUI-виджеты и прямой доступ к нативным функциям Raylib.</td>
+        </tr>
+        <tr>
+          <td><span class="mod-tag">vek3d_</span></td>
+          <td data-i18n="cap_3d">3D-графика и физика: загрузка моделей, скелетная анимация, системы частиц, камеры от 1-го и 3-го лица, рейкастинг и шум Перлина для генерации карт.</td>
+        </tr>
+        <tr>
+          <td><span class="mod-tag">pvenk / jvenk</span></td>
+          <td data-i18n="cap_sys">Работа с файловой системой, регулярными выражениями, временем, JSON-сериализацией и HTTP GET/POST запросами.</td>
+        </tr>
+        <tr>
+          <td><span class="mod-tag">venk build</span></td>
+          <td data-i18n="cap_build">Упаковка скрипта и всех подключенных модулей в один автономный <code>.exe</code> файл без консольного окна.</td>
+        </tr>
+      </table>
+    </section>
+
+    <section>
+      <h2 data-i18n="sec_cli">Запуск и команды</h2>
+      <div class="cli-grid">
+        <div class="cli-item">
+          <code>venk.exe</code>
+          <span data-i18n="cli_repl">Интерактивная консоль (REPL)</span>
+        </div>
+        <div class="cli-item">
+          <code>venk.exe run main.venk</code>
+          <span data-i18n="cli_run">Запуск скрипта</span>
+        </div>
+        <div class="cli-item">
+          <code>venk.exe ide</code>
+          <span data-i18n="cli_ide">Встроенная графическая IDE</span>
+        </div>
+        <div class="cli-item">
+          <code>venk.exe build main.venk</code>
+          <span data-i18n="cli_build">Сборка проекта в .exe</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Venk v0.0.3 · Rust + Raylib + WebView2 · MPL-2.0</div>
+      <div><a href="https://github.com" target="_blank">VBanna-coder/venk-lang</a></div>
+    </footer>
+  </main>
+
+  <script>
+    const dict = {
+      ru: {
+        nav_caps: "Возможности",
+        nav_examples: "Примеры",
+        nav_syntax: "Синтаксис ↗",
+        release_text: "<strong>Venk 0.0.3</strong> вышел <strong>10 декабря 2026</strong> — в день рождения автора! Добавлены движок браузеров (<code>bvenk</code>) и WebSocket/HTTP серверы (<code>nvenk</code>).",
+        release_link: "Скачать релиз →",
+        hero_title: "Язык программирования Venk",
+        hero_sub: "Интерпретируемый язык на Rust с встроенным 2D/3D движком Raylib, сетью, генерацией миров и возможностью собирать собственные браузеры на WebView2.",
+        btn_download: "Скачать v0.0.3 (Windows)",
+        btn_cheatsheet: "Открыть шпаргалку по синтаксису",
+        sec_examples: "Примеры кода",
+        tab_browser: "Браузер (bvenk)",
+        tab_2d: "2D Игра (gfx)",
+        tab_3d: "3D Сцена (vek3d)",
+        tab_net: "Сервер (nvenk)",
+        copy: "Копировать",
+        copied: "Скопировано",
+        sec_caps: "Возможности и модули",
+        cap_bvenk: "Встроенный движок браузера на базе WebView2. Позволяет открывать сайты, загружать свой HTML, выполнять JS-код и рисовать вкладки с панелью управления через Raylib.",
+        cap_nvenk: "Сетевой модуль: неблокирующие WebSocket-сервер и клиент для мультиплеера, а также встроенный HTTP-сервер для раздачи страниц.",
+        cap_gfx: "2D-графика на Raylib 5.5: спрайты, шейдеры, камера, звук, коллизии, GUI-виджеты и прямой доступ к нативным функциям Raylib.",
+        cap_3d: "3D-графика и физика: загрузка моделей, скелетная анимация, системы частиц, камеры от 1-го и 3-го лица, рейкастинг и шум Перлина для генерации карт.",
+        cap_sys: "Работа с файловой системой, регулярными выражениями, временем, JSON-сериализацией и HTTP GET/POST запросами.",
+        cap_build: "Упаковка скрипта и всех подключенных модулей в один автономный <code>.exe</code> файл без консольного окна.",
+        sec_cli: "Запуск и команды",
+        cli_repl: "Интерактивная консоль (REPL)",
+        cli_run: "Запуск скрипта",
+        cli_ide: "Встроенная графическая IDE",
+        cli_build: "Сборка проекта в .exe"
+      },
+      en: {
+        nav_caps: "Capabilities",
+        nav_examples: "Examples",
+        nav_syntax: "Syntax ↗",
+        release_text: "<strong>Venk 0.0.3</strong> released on <strong>December 10, 2026</strong> — the author's birthday! Added the browser engine (<code>bvenk</code>) and WebSocket/HTTP servers (<code>nvenk</code>).",
+        release_link: "Download release →",
+        hero_title: "Venk Programming Language",
+        hero_sub: "A Rust-based scripting language with a built-in Raylib 2D/3D engine, networking, world generation, and WebView2 support for building custom desktop browsers.",
+        btn_download: "Download v0.0.3 (Windows)",
+        btn_cheatsheet: "Open Syntax Cheat Sheet",
+        sec_examples: "Code Examples",
+        tab_browser: "Browser (bvenk)",
+        tab_2d: "2D Game (gfx)",
+        tab_3d: "3D Scene (vek3d)",
+        tab_net: "Server (nvenk)",
+        copy: "Copy",
+        copied: "Copied",
+        sec_caps: "Capabilities & Modules",
+        cap_bvenk: "Embedded browser engine powered by WebView2. Open websites, load raw HTML, execute JavaScript, and render tabs and toolbars using Raylib.",
+        cap_nvenk: "Networking module: non-blocking WebSocket server and client for multiplayer games, plus an embedded HTTP server.",
+        cap_gfx: "2D graphics on Raylib 5.5: sprites, shaders, 2D camera, audio, collisions, GUI controls, and raw Raylib FFI bindings.",
+        cap_3d: "3D graphics & physics: model loading, skeletal animations, particle systems, FPS/3rd-person cameras, raycasting, and Perlin noise terrain generation.",
+        cap_sys: "File system operations, regular expressions, date/time formatting, JSON serialization, and HTTP GET/POST requests.",
+        cap_build: "Bundles your script and all imported modules into a single standalone <code>.exe</code> without a console window.",
+        sec_cli: "CLI & Usage",
+        cli_repl: "Interactive console (REPL)",
+        cli_run: "Run a script file",
+        cli_ide: "Built-in graphical IDE",
+        cli_build: "Bundle project into .exe"
+      }
+    };
+
+    let currentLang = "ru";
+    const toggleBtn = document.getElementById("langToggle");
+
+    toggleBtn.addEventListener("click", () => {
+      currentLang = currentLang === "ru" ? "en" : "ru";
+      toggleBtn.textContent = currentLang === "ru" ? "EN" : "RU";
+      document.documentElement.lang = currentLang;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[currentLang][key]) {
+          el.innerHTML = dict[currentLang][key];
+        }
+      });
+    });
+
+    function openTab(evt, id) {
+      document.querySelectorAll(".example-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.nextElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = dict[currentLang].copied;
+        setTimeout(() => {
+          btn.textContent = dict[currentLang].copy;
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
