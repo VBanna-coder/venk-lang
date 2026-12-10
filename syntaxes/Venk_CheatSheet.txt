@@ -1,7 +1,7 @@
 ================================================================================
                                V E N K   L A N G U A G E
                             FULL Documentation & Cheat Sheet
-                                  Version: 0.0.2 Beta
+                                     Version: 0.0.3
 ================================================================================
 
 --------------------------------------------------------------------------------
@@ -12,8 +12,8 @@ let x = 10;           // Immutable variable
 mut y = 20;           // Mutable variable
 let z: float = 3.14;  // With explicit type
 
-// Loops & Conditions
-if x > 10 { print("Big"); } elif x == 10 { print("Equal"); } else { print("Small"); }
+// Loops & Conditions (Note: use `not` instead of `!`)
+if x > 10 and not false { print("Big"); } elif x == 10 { print("Equal"); } else { print("Small"); }
 while x > 0 { x -= 1; }
 for i in range(0, 10) { print(i); }
 
@@ -157,14 +157,15 @@ begin_drawing()         - Starts drawing the current frame.
 end_drawing()           - Ends drawing and displays the frame.
 clear(r, g, b)          - Clears the background with an RGB color.
 screen_width()          - Returns the width of the window.
+screen_height()         - Returns the height of the window.
 set_fps(fps)            - Limits the game to a specific frame rate.
 toggle_fullscreen()     - Switches between windowed and fullscreen mode.
 set_window_title(title) - Changes the window title.
 set_window_icon(path)   - Sets the window icon.
+set_window_resizable()  - Enables window resizing.
 time_delta()            - Returns the time between frames (scaled by set_time).
 get_time()              - Returns the total time since initialization.
 set_time(speed)         - Slows down or speeds up time (0.0 to pause).
-
 // 2D Vectors
 vec2_add(x1,y1, x2,y2)  - Adds two 2D vectors.
 vec2_sub(x1,y1, x2,y2)  - Subtracts two 2D vectors.
@@ -178,7 +179,6 @@ vec2_lerp(x1,y1,x2,y2,t)- Interpolates smoothly between two vectors.
 vec2_rotate(x, y, angle)- Rotates a vector by an angle.
 angle_from_vec(x, y)    - Returns the angle of a vector in degrees.
 vec_from_angle(angle)   - Returns a vector from an angle in degrees.
-
 // Sprites & Textures
 load_texture(path)      - Loads an image into memory.
 unload_texture(id)      - Frees the texture from memory.
@@ -187,7 +187,6 @@ draw_sprite(id, x,y, rot, scale, fx, fy) - Draws a texture on screen.
 draw_anim(id, x, y, fx, fy, fw, fh)      - Draws a specific frame.
 draw_texture_pro(...)   - Draws a portion of a texture with scaling and rotation.
 draw_texture_tiled(...) - Repeats a texture to fill a rectangular area.
-
 // Fonts & Text
 load_font(path, size)   - Loads a custom font file.
 load_system_font(name, size) - Loads a Windows system font (e.g., "arial").
@@ -197,7 +196,6 @@ draw_text_shadow(...)   - Draws text with a drop shadow.
 draw_text_wrapped(...)  - Draws text with automatic line wrapping.
 measure_text(txt, size) - Returns the width and height of a text string.
 measure_text_ex(id, txt, size) - Returns the width and height using a custom font.
-
 // Primitives & Shapes
 line(x1,y1,x2,y2, thick, r,g,b) - Draws a line.
 rect(x, y, w, h, r, g, b)       - Draws a filled rectangle.
@@ -216,7 +214,6 @@ poly(x, y, sides, rad, rot, r,g,b)- Draws a regular polygon.
 ellipse(x, y, rh, rv, r, g, b)  - Draws an ellipse.
 pixel(x, y, r, g, b)            - Draws a single pixel.
 draw_health_bar(x,y,w,h,cur,max,r,g,b) - Draws a classic RPG health bar.
-
 // UI & Camera
 gui_button(x, y, w, h, text) - Draws a clickable button (returns true if clicked).
 gui_button_font(x,y,w,h,txt,id,fs) - Button with a custom font.
@@ -226,7 +223,6 @@ end_camera()                 - Deactivates the 2D camera.
 shake_camera(intensity)      - Shakes the screen for a few frames.
 camera_screen_to_world(...)  - Converts mouse coordinates to world coordinates.
 camera_world_to_screen(...)  - Converts world coordinates to screen coordinates.
-
 // Input & Audio
 key_down("W")           - Returns true if the key is held down.
 key_pressed("SPACE")    - Returns true if the key was pressed this frame.
@@ -247,11 +243,8 @@ play_music(id)          - Plays music.
 update_music(id)        - Updates the music stream (call every frame).
 open_url(url)           - Opens a URL in the default web browser.
 http_get(url)           - Fetches data from a URL.
-json_parse(str)         - Parses a JSON string into a Vekn object.
-
---------------------------------------------------------------------------------
+json_parse(str)         - Parses a JSON string into a Venk object.
 7. 3D GRAPHICS (vek3d)
---------------------------------------------------------------------------------
 // 3D Vectors
 vek3d_vec3(x, y, z)     - Creates a 3D vector.
 vek3d_vec3_add(v1, v2)  - Adds two 3D vectors.
@@ -262,7 +255,6 @@ vek3d_vec3_cross(v1,v2) - Returns the cross product.
 vek3d_vec3_distance(v1,v2) - Distance between two 3D points.
 vek3d_vec3_lerp(v1,v2,t)- Smoothly interpolates between two 3D vectors.
 vek3d_vec3_rotate_y(v, angle) - Rotates a vector around the Y axis.
-
 // Camera
 vek3d_camera_create(px,py,pz, tx,ty,tz, fov) - Creates a 3D camera.
 vek3d_camera_update_pos(id, px,py,pz, tx,ty,tz) - Moves the camera.
@@ -273,13 +265,11 @@ vek3d_camera_begin(id)  - Activates 3D drawing mode.
 vek3d_camera_end()      - Deactivates 3D drawing mode.
 vek3d_camera_update_fps(id, dt, speed, sens) - First-person controls (WASD + Mouse).
 vek3d_camera_third_person(id, tx,ty,tz, dist, height, smooth) - Follows a target smoothly.
-
 // Lighting & Fog
 vek3d_set_fog(r, g, b, density) - Simulates fog using background colors.
 vek3d_light_create_point(x,y,z, r,g,b, intensity, radius) - Creates a point light.
 vek3d_light_update_pos(id, x, y, z) - Moves the light.
 vek3d_light_draw(id) - Draws a glowing sphere representing the light.
-
 // 3D Primitives & Structures
 vek3d_draw_cube(x,y,z, w,h,l, r,g,b) - Draws a 3D cube.
 vek3d_draw_cube_wires(x,y,z, w,h,l, r,g,b) - Draws a cube outline.
@@ -288,14 +278,12 @@ vek3d_draw_grid(size, spacing)       - Draws a 3D floor grid.
 vek3d_draw_tree(x, y, z)             - Draws a ready-made tree (trunk + leaves).
 vek3d_draw_house(x, y, z)            - Draws a ready-made house.
 vek3d_draw_npc(x, y, z, r,g,b)       - Draws a humanoid NPC.
-
 // Meshes (Raw Geometry)
 vek3d_mesh_cube(w,h,l)      - Generates a cube mesh.
 vek3d_mesh_sphere(r,rings,slices) - Generates a sphere mesh.
 vek3d_mesh_gen_plane(w,l,res_x,res_z) - Generates a flat plane mesh.
 vek3d_mesh_unload(id)       - Frees the mesh.
 vek3d_mesh_draw(id, x,y,z, r,g,b) - Draws the raw mesh.
-
 // 3D Models & Animation
 vek3d_model_load(path)               - Loads a 3D model (.obj or .gltf).
 vek3d_model_load_anim(model, anim)   - Loads a 3D model with skeletal animations.
@@ -305,7 +293,6 @@ vek3d_model_unload(id)               - Frees the model.
 vek3d_anim_play(id, anim_idx)        - Plays a specific animation.
 vek3d_anim_set_speed(id, speed)      - Changes animation playback speed.
 vek3d_anim_pause(id) / vek3d_anim_resume(id) - Pauses or resumes animation.
-
 // Particles & World Generation
 vek3d_particles_create_cube(size, r,g,b) - Creates a 3D particle system.
 vek3d_particles_spawn(id, count, w,h,d)  - Spawns particles in an area.
@@ -313,19 +300,14 @@ vek3d_particles_update(id, dt)           - Updates particle physics.
 vek3d_particles_draw(id)                 - Draws the particles.
 vek3d_world_noise(x, y)                  - Returns noise (0.0 to 1.0) for procedural maps.
 vek3d_npc_move_towards(npc_pos, target, speed) - AI movement towards a target.
-
 // Physics & Collisions
 vek3d_ray_sphere(ox,oy,oz, dx,dy,dz, cx,cy,cz, rad) - Checks if a ray hits a sphere.
 vek3d_ray_box(ox,oy,oz, dx,dy,dz, min, max) - Checks if a ray hits a box.
 vek3d_check_collision_spheres(pos1, rad1, pos2, rad2) - Checks if two spheres collide.
 vek3d_check_collision_boxes(min1, max1, min2, max2) - Checks if two 3D boxes collide.
 vek3d_physics_apply_gravity(pos, vel, gravity, dt) - Returns new [position, velocity].
-
---------------------------------------------------------------------------------
 8. RAW RAYLIB BINDINGS (rvenk)
---------------------------------------------------------------------------------
-*Note: You can access raylib directly using the `rvenk::` prefix.*
-
+Note: You can access raylib directly using the rvenk:: prefix.
 // Window & System
 rvenk::init_window(w, h, title) - Opens a raw Raylib window.
 rvenk::close_window()           - Closes the window.
@@ -339,7 +321,6 @@ rvenk::get_screen_width()       - Get screen width.
 rvenk::get_screen_height()      - Get screen height.
 rvenk::set_window_title(title)  - Change title.
 rvenk::take_screenshot(name)    - Saves a screenshot to disk.
-
 // 2D Shapes
 rvenk::draw_pixel(x, y, r,g,b,a) - Draw a pixel.
 rvenk::draw_line(x1,y1,x2,y2, r,g,b,a) - Draw a line.
@@ -347,7 +328,6 @@ rvenk::draw_circle(x, y, rad, r,g,b,a) - Draw a circle.
 rvenk::draw_rectangle(x,y,w,h, r,g,b,a) - Draw a rect.
 rvenk::draw_rectangle_lines(x,y,w,h, r,g,b,a) - Draw rect outline.
 rvenk::draw_triangle(x1,y1,x2,y2,x3,y3, r,g,b,a) - Draw a triangle.
-
 // 3D & Camera
 rvenk::begin_mode_3d(px,py,pz, tx,ty,tz, fovy) - Begin 3D mode manually.
 rvenk::end_mode_3d() - End 3D mode.
@@ -356,7 +336,6 @@ rvenk::draw_sphere(x,y,z, rad, r,g,b,a) - Draw a 3D sphere.
 rvenk::draw_cylinder(x,y,z, r_top,r_bot,h, slices, r,g,b,a) - Draw a cylinder.
 rvenk::draw_plane(x,y,z, w,l, r,g,b,a) - Draw a plane.
 rvenk::draw_line_3d(x1,y1,z1, x2,y2,z2, r,g,b,a) - Draw a 3D line.
-
 // Input
 rvenk::is_key_down(key)      - Check if key is held.
 rvenk::is_key_pressed(key)   - Check if key was just pressed.
@@ -367,7 +346,6 @@ rvenk::get_mouse_position()  - Returns mouse [x, y].
 rvenk::is_mouse_button_pressed(btn) - Mouse button pressed.
 rvenk::is_mouse_button_down(btn) - Mouse button held.
 rvenk::get_mouse_wheel_move() - Mouse scroll.
-
 // Textures & Fonts
 rvenk::load_texture(path)    - Load a texture (returns ID).
 rvenk::draw_texture(id,x,y, r,g,b,a) - Draw a texture.
@@ -375,7 +353,6 @@ rvenk::draw_text(text, x,y, font_size, r,g,b,a) - Draw basic text.
 rvenk::measure_text(text, font_size) - Get text width.
 rvenk::load_font(path, size) - Load a custom font.
 rvenk::draw_text_ex(id, text, x,y, size, spacing, r,g,b,a) - Draw text with font.
-
 // Audio
 rvenk::init_audio_device()   - Init audio.
 rvenk::close_audio_device()  - Close audio.
@@ -384,24 +361,47 @@ rvenk::play_sound(id) / stop_sound(id) - Play/Stop sound.
 rvenk::load_music_stream(path) - Load music.
 rvenk::play_music_stream(id) / stop_music_stream(id) - Play/Stop music.
 rvenk::update_music_stream(id) - Update music (call every frame).
-
 // 3D Models & Shaders
 rvenk::load_model(path)      - Load 3D model.
 rvenk::draw_model(id,x,y,z,scale, r,g,b,a) - Draw model.
 rvenk::unload_model(id)      - Free model.
 rvenk::load_shader(vs, fs)   - Load vertex/fragment shaders.
 rvenk::begin_shader_mode(id) / end_shader_mode() - Shader drawing.
-
 // Math & Misc
 rvenk::clamp(val, min, max)  - Clamp a value.
 rvenk::lerp(start, end, amount) - Linear interpolation.
 rvenk::open_url(url)         - Open URL.
 rvenk::get_clipboard_text() / set_clipboard_text(text) - Clipboard.
 rvenk::is_window_ready() / is_window_fullscreen() - Window state.
-
---------------------------------------------------------------------------------
-9. STANDARD MODULES
---------------------------------------------------------------------------------
+9. BROWSER ENGINE (bvenk - WebView2 + Raylib UI) [NEW IN v0.0.3]
+Note: Access via bvenk::function() or bvenk_function().
+bvenk::create(url, top_offset)   - Creates a WebView2 tab inside Raylib window (returns ID).
+bvenk::navigate(id, url)         - Navigates tab to a specified URL.
+bvenk::load_html(id, html)       - Loads raw HTML string directly into the tab.
+bvenk::eval_js(id, js_code)      - Executes JavaScript code inside the active page.
+bvenk::back(id)                  - Navigates back in browser history.
+bvenk::forward(id)               - Navigates forward in browser history.
+bvenk::reload(id)                - Reloads the current page.
+bvenk::close(id)                 - Closes the tab and frees WebView2 resources.
+bvenk::set_visible(id, visible)  - Shows or hides the tab (true / false).
+bvenk::resize(id, x, y, w, h)    - Sets exact position and size of the WebView2 area.
+bvenk::get_url(id)               - Returns the current URL of the tab as string.
+bvenk::draw_browser_ui(init_id)  - Renders full Raylib browser UI (tabs, [+], [x], URL bar) and returns active tab ID.
+10. NETWORKING & SERVERS (nvenk - WebSockets & HTTP) [NEW IN v0.0.3]
+Note: Access via nvenk::function() or nvenk_function().
+// WebSocket Client
+nvenk::ws_connect(url)           - Connects to ws:// or wss:// server (returns Result).
+nvenk::ws_send(id, msg)          - Sends a text message to the server (returns bool).
+nvenk::ws_recv(id)               - Non-blocking read of incoming message (returns Option).
+nvenk::ws_close(id)              - Closes the WebSocket connection.
+// WebSocket Server (Multiplayer)
+nvenk::ws_server_start(addr)     - Starts WS server on "ip:port" (returns Result).
+nvenk::ws_server_poll(id)        - Polls events: returns array of (client_id, "connect"|"disconnect"|msg).
+nvenk::ws_server_send(srv, cid, msg) - Sends message to a specific client.
+nvenk::ws_server_broadcast(srv, msg) - Broadcasts message to all connected clients.
+// HTTP Web Server
+nvenk::http_serve_html(addr, html) - Starts a blocking HTTP server serving HTML on "ip:port".
+11. STANDARD MODULES
 // --- pvenk (OS, FS, Regex, Time) ---
 pvenk_dir_create(path)          - Creates a directory.
 pvenk_dir_list(path)            - Lists directory contents.
@@ -418,14 +418,12 @@ pvenk_regex_replace(txt, pat, r)- Replaces matches.
 pvenk_regex_split(text, pat)    - Splits string by regex.
 pvenk_time_now_str()            - Returns the current date and time as a string.
 pvenk_time_format(ts, fmt)      - Formats a timestamp.
-
 // --- jvenk (JSON, HTTP, URL) ---
-jvenk_json_stringify(val)       - Converts a Vekn object to a JSON string.
+jvenk_json_stringify(val)       - Converts a Venk object to a JSON string.
 jvenk_http_get(url)             - Sends an HTTP GET request.
 jvenk_http_post(url, body)      - Sends an HTTP POST request.
 jvenk_url_encode(text)          - URL encodes a string.
 jvenk_url_decode(text)          - URL decodes a string.
-
 // --- gdvenk (Signals, Timers, Vectors) ---
 gdvenk_vec2(x, y)               - Creates a vector struct.
 gdvenk_vec2_add/sub/mul(...)    - Math operations on Vec2 structs.
@@ -437,7 +435,6 @@ gdvenk_timer_elapsed(id)        - Returns how much time has passed.
 gdvenk_timer_done(id, duration) - Checks if timer finished.
 gdvenk_signal_connect(name, fn) - Connects a function to a custom event.
 gdvenk_signal_emit(name)        - Triggers a custom event.
-
 // --- cppvenk (Memory, OS, Threads, Queues) ---
 cppvenk_mem_alloc(size)         - Allocates raw memory.
 cppvenk_mem_free(ptr)           - Frees raw memory.
@@ -454,7 +451,6 @@ cppvenk_queue_create()          - Creates a thread-safe queue.
 cppvenk_queue_push(q_id, item)  - Pushes item to queue.
 cppvenk_queue_pop(q_id)         - Pops item from queue.
 cppvenk_queue_size(q_id)        - Queue size.
-
 // --- lvenk (Lua Patterns, Tables, Math) ---
 lvenk_pattern_match(text, pat)  - Matches text using Lua-style patterns.
 lvenk_pattern_find(text, pat)   - Finds Lua pattern.
@@ -464,15 +460,10 @@ lvenk_table_remove(arr, index)  - Removes item (Lua style).
 lvenk_table_concat(arr, sep)    - Joins table into string.
 lvenk_math_fmod(x, y)           - Lua modulo behavior.
 lvenk_math_log(x, base)         - Log with custom base.
-
---------------------------------------------------------------------------------
-10. COMMAND LINE & IDE
---------------------------------------------------------------------------------
+12. COMMAND LINE & IDE
 To run a script:
-> venk run script.venk
-
+venk run script.venk
 To open the Graphical IDE:
-> venk ide
-
-To build a standalone EXE (Experimental):
-> venk build script.venk
+venk ide
+To build a standalone EXE:
+venk build script.venk
